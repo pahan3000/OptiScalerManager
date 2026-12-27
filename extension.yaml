@@ -1,0 +1,7 @@
+Id: optiscaler_injector
+Name: OptiScaler Injector
+Author: pahan3000
+Version: 1.0.22
+Module: OptiScalerInjector.dll
+Type: GenericPlugin
+Icon: icon.png
