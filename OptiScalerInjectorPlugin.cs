@@ -55,7 +55,7 @@ namespace OptiScalerInjector
             yield return new MainMenuItem
             {
                 Description = "Open global settings",
-                MenuSection = "OptiScaler Injector",
+                MenuSection = "OptiScaler Manager",
                 Action = _ => OpenGlobalSettingsWindow()
             };
         }
@@ -83,7 +83,7 @@ namespace OptiScalerInjector
         {
             if (!settings.ShowPopups)
             {
-                logger.Warn("OptiScaler Injector popup suppressed (" + title + "): " + message);
+                logger.Warn("OptiScaler Manager popup suppressed (" + title + "): " + message);
                 return;
             }
             PlayniteApi.Dialogs.ShowErrorMessage(message, title);
@@ -95,6 +95,7 @@ namespace OptiScalerInjector
         public override void OnApplicationStarted(OnApplicationStartedEventArgs args)
         {
             base.OnApplicationStarted(args);
+            PluginUpdate.Start(GetPluginUserDataPath(), PlayniteApi);
             if (!settings.ShowPopups) ClearPopupNotifications();
             PlayniteApi.Database.Games.ItemCollectionChanged += Games_ItemCollectionChanged;
             PlayniteApi.Database.Games.ItemUpdated += Games_ItemUpdated;
@@ -155,14 +156,14 @@ namespace OptiScalerInjector
                 if (!string.IsNullOrWhiteSpace(summary))
                     Notify(
                         "optiscaler-injector-autoupdate",
-                        (view.LastUpdateAllHadFailures ? "OptiScaler Injector updated on launch, with errors. " : "OptiScaler Injector updated on launch. ") + summary,
+                        (view.LastUpdateAllHadFailures ? "OptiScaler Manager updated on launch, with errors. " : "OptiScaler Manager updated on launch. ") + summary,
                         (view.LastUpdateAllHadFailures || report.HasIncompleteChecks) ? NotificationType.Error : NotificationType.Info,
                         true);
             }
             catch (Exception ex)
             {
                 logger.Warn("OptiScalerInjector: automatic update on launch failed: " + ex);
-                Notify("optiscaler-injector-autoupdate-failed", "OptiScaler Injector could not update automatically: " + ex.Message, NotificationType.Error, true);
+                Notify("optiscaler-injector-autoupdate-failed", "OptiScaler Manager could not update automatically: " + ex.Message, NotificationType.Error, true);
             }
             finally
             {
@@ -586,7 +587,7 @@ namespace OptiScalerInjector
             {
                 Notify(
                     "optiscaler_autoinject_failed_" + gameId,
-                    $"OptiScaler Injector: could not auto-inject '{gameName}' (install path not ready). Use Inject OptiScaler from the game menu.",
+                    $"OptiScaler Manager: could not auto-inject '{gameName}' (install path not ready). Use Inject OptiScaler from the game menu.",
                     NotificationType.Error,
                     settings.NotifyAutoInjectProblems);
             }
@@ -607,7 +608,7 @@ namespace OptiScalerInjector
             yield return new TopPanelItem
             {
                 Icon = BuildTopPanelIcon(),
-                Title = "OptiScaler Injector — per-game settings",
+                Title = "OptiScaler Manager — per-game settings",
                 Activated = OpenGameSettings
             };
         }
@@ -1054,7 +1055,7 @@ namespace OptiScalerInjector
                 ShowMinimizeButton = false,
                 ShowMaximizeButton = true
             });
-            window.Title = "OptiScaler Injector — Settings";
+            window.Title = "OptiScaler Manager — Settings";
             window.Width = 760;
             window.Height = 820;
             window.MinWidth = 620;
@@ -1125,7 +1126,7 @@ namespace OptiScalerInjector
             if (game == null)
             {
                 ShowPopupMessage(
-                    "Select a game in your library first.", "OptiScaler Injector");
+                    "Select a game in your library first.", "OptiScaler Manager");
                 return;
             }
 
@@ -1155,7 +1156,7 @@ namespace OptiScalerInjector
                     ShowMinimizeButton = false,
                     ShowMaximizeButton = false
                 });
-                window.Title = $"OptiScaler Injector — {game.Name}";
+                window.Title = $"OptiScaler Manager — {game.Name}";
                 window.Content = view;
                 bool useWindows11Layout = string.Equals(settings.ThemePreset, "Windows 11", StringComparison.OrdinalIgnoreCase);
                 window.MinWidth = 500;
@@ -1207,7 +1208,7 @@ namespace OptiScalerInjector
             {
                 logger.Warn("OptiScalerInjector: failed to load game settings: " + ex);
                 if (generation == gameSettingsGeneration && Application.Current?.Dispatcher?.HasShutdownStarted == false)
-                    ShowPopupErrorMessage("Could not open game settings. Check the Playnite log.", "OptiScaler Injector");
+                    ShowPopupErrorMessage("Could not open game settings. Check the Playnite log.", "OptiScaler Manager");
             }
             finally
             {
@@ -1412,7 +1413,7 @@ namespace OptiScalerInjector
                 {
                     ShowPopupErrorMessage(
                         $"Could not determine the executable folder for '{game.Name}'. " +
-                        "Make sure the game is installed.", "OptiScaler Injector");
+                        "Make sure the game is installed.", "OptiScaler Manager");
                 }
                 return;
             }
@@ -1426,11 +1427,11 @@ namespace OptiScalerInjector
 
             if (result.Success)
             {
-                ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Injector — ReShade");
+                ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — ReShade");
             }
             else
             {
-                ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Injector — ReShade");
+                ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — ReShade");
             }
         }
 
@@ -1511,13 +1512,13 @@ namespace OptiScalerInjector
             {
                 var warnings = Fsr412Toggler.SetEnabled(settings.Fsr412Folder, targetFolder, model, enabled);
                 if (showDialogs && warnings.Count > 0)
-                    ShowPopupMessage(game.Name + ": " + string.Join("\n", warnings), "OptiScaler Injector — FSR 4.1.2");
+                    ShowPopupMessage(game.Name + ": " + string.Join("\n", warnings), "OptiScaler Manager — FSR 4.1.2");
                 return null;
             }
             catch (Exception ex)
             {
                 logger.Warn($"OptiScalerInjector: FSR 4.1.2 could not be {(enabled ? "applied to" : "removed from")} '{game?.Name}': {ex.Message}");
-                if (showDialogs) ShowPopupErrorMessage(game.Name + ": " + ex.Message, "OptiScaler Injector — FSR 4.1.2");
+                if (showDialogs) ShowPopupErrorMessage(game.Name + ": " + ex.Message, "OptiScaler Manager — FSR 4.1.2");
                 return ex.Message;
             }
         }
@@ -1536,7 +1537,7 @@ namespace OptiScalerInjector
             {
                 var label = full ? HlxFsr4Toggler.ModeFull : HlxFsr4Toggler.Mode;
                 logger.Warn($"OptiScalerInjector: {label} could not be {(enabled ? "applied to" : "removed from")} '{game?.Name}': {ex.Message}");
-                if (showDialogs) ShowPopupErrorMessage(game.Name + ": " + ex.Message, "OptiScaler Injector — " + label);
+                if (showDialogs) ShowPopupErrorMessage(game.Name + ": " + ex.Message, "OptiScaler Manager — " + label);
                 return ex.Message;
             }
         }
@@ -1572,7 +1573,7 @@ namespace OptiScalerInjector
                 {
                     ShowPopupErrorMessage(
                         $"Could not determine the executable folder for '{game.Name}'. " +
-                        "Make sure the game is installed.", "OptiScaler Injector");
+                        "Make sure the game is installed.", "OptiScaler Manager");
                 }
                 return;
             }
@@ -1586,11 +1587,11 @@ namespace OptiScalerInjector
 
             if (result.Success)
             {
-                ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Injector — FSR 4.0.2d");
+                ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — FSR 4.0.2d");
             }
             else
             {
-                ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Injector — FSR 4.0.2d");
+                ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — FSR 4.0.2d");
             }
         }
 
@@ -1603,7 +1604,7 @@ namespace OptiScalerInjector
                 {
                     ShowPopupErrorMessage(
                         $"Could not determine the executable folder for '{game.Name}'. " +
-                        "Make sure the game is installed.", "OptiScaler Injector");
+                        "Make sure the game is installed.", "OptiScaler Manager");
                 }
                 return;
             }
@@ -1620,11 +1621,11 @@ namespace OptiScalerInjector
 
             if (result.Success)
             {
-                ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Injector — FSR 4.1");
+                ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — FSR 4.1");
             }
             else
             {
-                ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Injector — FSR 4.1");
+                ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — FSR 4.1");
             }
         }
 
@@ -1636,7 +1637,7 @@ namespace OptiScalerInjector
                 {
                     ShowPopupErrorMessage(
                         "FSR 4.0.2d DLL folder is not set or does not exist. Download/install FSR 4.0.2d under Downloads or set the folder in extension settings.",
-                        "OptiScaler Injector — FSR 4.0.2 DLLs");
+                        "OptiScaler Manager — FSR 4.0.2 DLLs");
                 }
                 return;
             }
@@ -1648,7 +1649,7 @@ namespace OptiScalerInjector
                 {
                     ShowPopupErrorMessage(
                         $"Could not determine the executable folder for '{game.Name}'. " +
-                        "Make sure the game is installed.", "OptiScaler Injector — FSR 4.0.2 DLLs");
+                        "Make sure the game is installed.", "OptiScaler Manager — FSR 4.0.2 DLLs");
                 }
                 return;
             }
@@ -1665,11 +1666,11 @@ namespace OptiScalerInjector
 
             if (result.Success)
             {
-                ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Injector — FSR 4.0.2 DLLs");
+                ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — FSR 4.0.2 DLLs");
             }
             else
             {
-                ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Injector — FSR 4.0.2 DLLs");
+                ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — FSR 4.0.2 DLLs");
             }
         }
 
@@ -1682,7 +1683,7 @@ namespace OptiScalerInjector
                 {
                     ShowPopupErrorMessage(
                         $"Could not determine the executable folder for '{game.Name}'. " +
-                        "Make sure the game is installed.", "OptiScaler Injector");
+                        "Make sure the game is installed.", "OptiScaler Manager");
                 }
                 return;
             }
@@ -1696,11 +1697,11 @@ namespace OptiScalerInjector
 
             if (result.Success)
             {
-                ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Injector — FakeNvapi");
+                ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — FakeNvapi");
             }
             else
             {
-                ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Injector — FakeNvapi");
+                ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — FakeNvapi");
             }
         }
 
@@ -1713,7 +1714,7 @@ namespace OptiScalerInjector
                 {
                     ShowPopupErrorMessage(
                         $"Could not determine the executable folder for '{game.Name}'. " +
-                        "Make sure the game is installed.", "OptiScaler Injector");
+                        "Make sure the game is installed.", "OptiScaler Manager");
                 }
                 return;
             }
@@ -1727,11 +1728,11 @@ namespace OptiScalerInjector
 
             if (result.Success)
             {
-                ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Injector — Reflex");
+                ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — Reflex");
             }
             else
             {
-                ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Injector — Reflex");
+                ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — Reflex");
             }
         }
 
@@ -1744,15 +1745,15 @@ namespace OptiScalerInjector
             if (targetFolder == null)
             {
                 if (showDialogs)
-                    ShowPopupErrorMessage($"Could not determine the executable folder for '{game.Name}'. Make sure the game is installed.", "OptiScaler Injector");
+                    ShowPopupErrorMessage($"Could not determine the executable folder for '{game.Name}'. Make sure the game is installed.", "OptiScaler Manager");
                 return;
             }
 
             var enable = AnrFgToggler.GetState(targetFolder) != AnrFgState.Enabled;
             var result = SetAnrFgForGame(game, targetFolder, enable);
             if (!showDialogs) return;
-            if (result.Success) ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Injector — ANR FG");
-            else ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Injector — ANR FG");
+            if (result.Success) ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — ANR FG");
+            else ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — ANR FG");
         }
 
         internal AnrFgResult SetAnrFgForGame(Game game, string targetFolder, bool enable)
@@ -1813,11 +1814,11 @@ namespace OptiScalerInjector
             try
             {
                 Fsr4XyzToggler.SetEnabled(settings.Fsr4XyzFolder, targetFolder, enable);
-                if (showDialogs) ShowPopupMessage(game.Name + ": fsr4xyz " + (enable ? "enabled." : "disabled."), "OptiScaler Injector — FSR 4.1.1b");
+                if (showDialogs) ShowPopupMessage(game.Name + ": fsr4xyz " + (enable ? "enabled." : "disabled."), "OptiScaler Manager — FSR 4.1.1b");
             }
             catch (Exception ex)
             {
-                if (showDialogs) ShowPopupErrorMessage(game.Name + ": " + ex.Message, "OptiScaler Injector — FSR 4.1.1b");
+                if (showDialogs) ShowPopupErrorMessage(game.Name + ": " + ex.Message, "OptiScaler Manager — FSR 4.1.1b");
             }
         }
 
@@ -1826,18 +1827,18 @@ namespace OptiScalerInjector
             var targetFolder = ResolveTargetFolder(game);
             if (targetFolder == null)
             {
-                if (showDialogs) ShowPopupErrorMessage("Could not determine the executable folder for '" + game.Name + "'.", "OptiScaler Injector — FSR4 overrides");
+                if (showDialogs) ShowPopupErrorMessage("Could not determine the executable folder for '" + game.Name + "'.", "OptiScaler Manager — FSR4 overrides");
                 return;
             }
             try
             {
                 var selectedVariant = string.IsNullOrWhiteSpace(variant) ? settings.Fsr4ShaderOverrideVariant : variant;
                 Fsr4ShaderOverrideToggler.SetEnabled(settings.Fsr4ShaderOverrideFolder, settings.Fsr4ShaderOverridePackage, selectedVariant, targetFolder, enable);
-                if (showDialogs) ShowPopupMessage(game.Name + ": FSR4 shader performance override " + (enable ? "enabled." : "disabled."), "OptiScaler Injector — FSR4 overrides");
+                if (showDialogs) ShowPopupMessage(game.Name + ": FSR4 shader performance override " + (enable ? "enabled." : "disabled."), "OptiScaler Manager — FSR4 overrides");
             }
             catch (Exception ex)
             {
-                if (showDialogs) ShowPopupErrorMessage(game.Name + ": " + ex.Message, "OptiScaler Injector — FSR4 overrides");
+                if (showDialogs) ShowPopupErrorMessage(game.Name + ": " + ex.Message, "OptiScaler Manager — FSR4 overrides");
             }
         }
 
@@ -1855,7 +1856,7 @@ namespace OptiScalerInjector
                 if (showDialogs)
                     ShowPopupErrorMessage(
                         "HelixSR is not installed yet. Install or update HelixSR in Global settings first, so its setup can build the upscaler.",
-                        "OptiScaler Injector — HelixSR");
+                        "OptiScaler Manager — HelixSR");
                 return;
             }
 
@@ -1870,7 +1871,7 @@ namespace OptiScalerInjector
                         enable
                             ? "HelixSR will be injected with OptiScaler the next time you inject this game."
                             : "HelixSR will stay off on the next injection.",
-                        "OptiScaler Injector — HelixSR");
+                        "OptiScaler Manager — HelixSR");
                 return;
             }
 
@@ -1944,16 +1945,16 @@ namespace OptiScalerInjector
                 if (showDialogs)
                 {
                     if (result.Success)
-                        ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Injector — HelixSR");
+                        ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — HelixSR");
                     else
-                        ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Injector — HelixSR");
+                        ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — HelixSR");
                 }
             }
             catch (Exception ex)
             {
                 logger.Error(ex, $"OptiScalerInjector: HelixSR toggle failed for '{game.Name}'.");
                 if (showDialogs)
-                    ShowPopupErrorMessage($"{game.Name}: {ex.Message}", "OptiScaler Injector — HelixSR");
+                    ShowPopupErrorMessage($"{game.Name}: {ex.Message}", "OptiScaler Manager — HelixSR");
             }
         }
 
@@ -2119,7 +2120,7 @@ namespace OptiScalerInjector
                 if (game.IsRunning || game.IsLaunching)
                 {
                     if (showDialogs)
-                        ShowPopupErrorMessage("Close the game before changing its proxy DLL. The setting was not changed.", "OptiScaler Injector");
+                        ShowPopupErrorMessage("Close the game before changing its proxy DLL. The setting was not changed.", "OptiScaler Manager");
                     return false;
                 }
 
@@ -2127,7 +2128,7 @@ namespace OptiScalerInjector
                 if (!changed.Success)
                 {
                     if (showDialogs)
-                        ShowPopupErrorMessage(changed.Message, "OptiScaler Injector");
+                        ShowPopupErrorMessage(changed.Message, "OptiScaler Manager");
                     return false;
                 }
                 message = changed.Message;
@@ -2141,7 +2142,7 @@ namespace OptiScalerInjector
 
             settings.SetProxyOverride(game.Id, useGlobal ? null : proxy);
             if (showDialogs)
-                ShowPopupMessage(message, "OptiScaler Injector");
+                ShowPopupMessage(message, "OptiScaler Manager");
             return true;
         }
 
@@ -2175,14 +2176,14 @@ namespace OptiScalerInjector
             if (string.Equals(channel, "helixsr", StringComparison.OrdinalIgnoreCase) && !settings.IsHelixSrScalerInstalled)
             {
                 if (showDialogs)
-                    ShowPopupErrorMessage("The HelixSR Scaler comes with HelixSR. Install or update HelixSR in Global settings first, so its setup can build the upscaler.", "OptiScaler Injector");
+                    ShowPopupErrorMessage("The HelixSR Scaler comes with HelixSR. Install or update HelixSR in Global settings first, so its setup can build the upscaler.", "OptiScaler Manager");
                 return false;
             }
             if (string.IsNullOrWhiteSpace(sourceFolder) || !Directory.Exists(sourceFolder) ||
                 string.IsNullOrWhiteSpace(OptiScalerLayout.FindSourceFile(sourceFolder, "OptiScaler.dll")))
             {
                 if (showDialogs)
-                    ShowPopupErrorMessage($"The {channel} OptiScaler build is not installed yet. Install it from Global settings > Downloads first.", "OptiScaler Injector");
+                    ShowPopupErrorMessage($"The {channel} OptiScaler build is not installed yet. Install it from Global settings > Downloads first.", "OptiScaler Manager");
                 return false;
             }
 
@@ -2190,13 +2191,13 @@ namespace OptiScalerInjector
             if (string.IsNullOrWhiteSpace(targetFolder)) return false;
             if (!File.Exists(Path.Combine(targetFolder, "OptiScaler.ini")))
             {
-                if (showDialogs) ShowPopupMessage("OptiScaler is not injected in this game yet. The selected version will be used on the next injection.", "OptiScaler Injector");
+                if (showDialogs) ShowPopupMessage("OptiScaler is not injected in this game yet. The selected version will be used on the next injection.", "OptiScaler Manager");
                 return true;
             }
             if (game.IsRunning || game.IsLaunching)
             {
                 if (showDialogs)
-                    ShowPopupErrorMessage("Close the game before changing OptiScaler builds. The selected version was not changed.", "OptiScaler Injector");
+                    ShowPopupErrorMessage("Close the game before changing OptiScaler builds. The selected version was not changed.", "OptiScaler Manager");
                 return false;
             }
 
@@ -2224,14 +2225,14 @@ namespace OptiScalerInjector
                 // with the old payload so the new build seeds its own ini and the saved FSR 4 mode is re-applied on top.
                 var proxy = ResolveProxyDllNameForInjection(game, targetFolder);
                 var proxyProblem = FileInjector.ValidateWinmmTarget(targetFolder, proxy);
-                if (proxyProblem != null) { if (showDialogs) ShowPopupErrorMessage(proxyProblem, "OptiScaler Injector"); return false; }
+                if (proxyProblem != null) { if (showDialogs) ShowPopupErrorMessage(proxyProblem, "OptiScaler Manager"); return false; }
                 var removal = FileInjector.Remove(targetFolder, proxy);
                 if (!removal.Success)
                 {
                     if (showDialogs)
                         ShowPopupErrorMessage(
                             "The previous OptiScaler build could not be fully removed, so the new build was not installed.\n\n" + removal.Message,
-                            "OptiScaler Injector");
+                            "OptiScaler Manager");
                     return false;
                 }
                 var result = FileInjector.Inject(
@@ -2269,14 +2270,14 @@ namespace OptiScalerInjector
 
                 if (showDialogs)
                 {
-                    if (result.Success) ShowPopupMessage($"Switched {game.Name} to OptiScaler {channel}. The previous OptiScaler files and OptiScaler.ini were removed first, so the new build starts with its own default ini." + (fsr412Problem != null ? "\n\nThe saved FSR 4 mode could not be re-applied: " + fsr412Problem : string.Empty), "OptiScaler Injector");
-                    else ShowPopupErrorMessage(result.Message, "OptiScaler Injector");
+                    if (result.Success) ShowPopupMessage($"Switched {game.Name} to OptiScaler {channel}. The previous OptiScaler files and OptiScaler.ini were removed first, so the new build starts with its own default ini." + (fsr412Problem != null ? "\n\nThe saved FSR 4 mode could not be re-applied: " + fsr412Problem : string.Empty), "OptiScaler Manager");
+                    else ShowPopupErrorMessage(result.Message, "OptiScaler Manager");
                 }
                 return result.Success;
             }
             catch (Exception ex)
             {
-                if (showDialogs) ShowPopupErrorMessage(ex.Message, "OptiScaler Injector");
+                if (showDialogs) ShowPopupErrorMessage(ex.Message, "OptiScaler Manager");
                 return false;
             }
         }
@@ -2338,7 +2339,7 @@ namespace OptiScalerInjector
                 {
                     Notify(
                         "optiscaler_settings_invalid",
-                        "OptiScaler Injector: auto-inject skipped — " + string.Join(" ", errors),
+                        "OptiScaler Manager: auto-inject skipped — " + string.Join(" ", errors),
                         NotificationType.Error,
                         settings.NotifyAutoInjectProblems);
                 }
@@ -2981,7 +2982,7 @@ namespace OptiScalerInjector
             {
                 if (showDialogs)
                 {
-                    ShowPopupErrorMessage(string.Join("\n", errors), "OptiScaler Injector");
+                    ShowPopupErrorMessage(string.Join("\n", errors), "OptiScaler Manager");
                 }
                 return;
             }
@@ -2993,7 +2994,7 @@ namespace OptiScalerInjector
             {
                 ShowPopupMessage(
                     $"Could not confidently determine the injection folder for '{game.Name}'. Choose the folder containing the actual game executable.",
-                    "OptiScaler Injector");
+                    "OptiScaler Manager");
                 if (ChooseGameFolder(game)) targetFolder = ResolveTargetFolder(game);
             }
             if (targetFolder == null) return;
@@ -3073,11 +3074,11 @@ namespace OptiScalerInjector
 
             if (result.Success)
             {
-                ShowPopupMessage(msg, "OptiScaler Injector");
+                ShowPopupMessage(msg, "OptiScaler Manager");
             }
             else
             {
-                ShowPopupErrorMessage(msg, "OptiScaler Injector");
+                ShowPopupErrorMessage(msg, "OptiScaler Manager");
             }
         }
 
@@ -3092,7 +3093,7 @@ namespace OptiScalerInjector
                 {
                     ShowPopupErrorMessage(
                         "OptiScaler folder is not set or does not exist. Set it in the extension settings first.",
-                        "OptiScaler Injector — FakeNvapi");
+                        "OptiScaler Manager — FakeNvapi");
                 }
                 return;
             }
@@ -3104,7 +3105,7 @@ namespace OptiScalerInjector
                 {
                     ShowPopupErrorMessage(
                         $"Could not determine the executable folder for '{game.Name}'. " +
-                        "Make sure the game is installed.", "OptiScaler Injector — FakeNvapi");
+                        "Make sure the game is installed.", "OptiScaler Manager — FakeNvapi");
                 }
                 return;
             }
@@ -3124,11 +3125,11 @@ namespace OptiScalerInjector
 
             if (result.Success)
             {
-                ShowPopupMessage($"{game.Name}: {msg}", "OptiScaler Injector — FakeNvapi");
+                ShowPopupMessage($"{game.Name}: {msg}", "OptiScaler Manager — FakeNvapi");
             }
             else
             {
-                ShowPopupErrorMessage($"{game.Name}: {msg}", "OptiScaler Injector — FakeNvapi");
+                ShowPopupErrorMessage($"{game.Name}: {msg}", "OptiScaler Manager — FakeNvapi");
             }
         }
 
@@ -3143,7 +3144,7 @@ namespace OptiScalerInjector
                 {
                     ShowPopupErrorMessage(
                         $"Could not determine the executable folder for '{game.Name}'. " +
-                        "Make sure the game is installed.", "OptiScaler Injector — FakeNvapi");
+                        "Make sure the game is installed.", "OptiScaler Manager — FakeNvapi");
                 }
                 return;
             }
@@ -3157,11 +3158,11 @@ namespace OptiScalerInjector
 
             if (result.Success)
             {
-                ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Injector — FakeNvapi");
+                ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — FakeNvapi");
             }
             else
             {
-                ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Injector — FakeNvapi");
+                ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — FakeNvapi");
             }
         }
 
@@ -3177,14 +3178,14 @@ namespace OptiScalerInjector
                 if (showDialogs)
                     ShowPopupErrorMessage(
                         "Could not resolve the game folder to remove OptiScaler from.",
-                        "OptiScaler Injector");
+                        "OptiScaler Manager");
                 return;
             }
 
             if (game != null && (game.IsRunning || game.IsLaunching))
             {
                 if (showDialogs)
-                    ShowPopupErrorMessage("Close the game before removing OptiScaler. No files were changed.", "OptiScaler Injector");
+                    ShowPopupErrorMessage("Close the game before removing OptiScaler. No files were changed.", "OptiScaler Manager");
                 return;
             }
 
@@ -3192,7 +3193,7 @@ namespace OptiScalerInjector
             {
                 var confirmResult = ShowPopupMessage(
                     $"Remove OptiScaler from {game.Name}?\n\nThis deletes everything the injector added (proxy DLL, OptiScaler files, OptiScaler.ini, HelixSR files) and restores any original game files it replaced, so the folder returns to how it was before injection. The game's OptiScaler settings are lost.\n\nFolder:\n{targetFolder}",
-                    "OptiScaler Injector — Remove OptiScaler",
+                    "OptiScaler Manager — Remove OptiScaler",
                     MessageBoxButton.YesNo);
                 if (confirmResult != MessageBoxResult.Yes) return;
             }
@@ -3216,11 +3217,11 @@ namespace OptiScalerInjector
 
             if (result.Success)
             {
-                ShowPopupMessage(result.Message, "OptiScaler Injector");
+                ShowPopupMessage(result.Message, "OptiScaler Manager");
             }
             else
             {
-                ShowPopupErrorMessage(result.Message, "OptiScaler Injector");
+                ShowPopupErrorMessage(result.Message, "OptiScaler Manager");
             }
         }
 
@@ -3234,8 +3235,8 @@ namespace OptiScalerInjector
             {
                 if (showDialogs)
                     ShowPopupMessage(
-                        "Set Default upscaler to a specific value (for example, fsr31) in OptiScaler Injector global settings first.",
-                        "OptiScaler Injector");
+                        "Set Default upscaler to a specific value (for example, fsr31) in OptiScaler Manager global settings first.",
+                        "OptiScaler Manager");
                 return;
             }
 
@@ -3248,13 +3249,13 @@ namespace OptiScalerInjector
                 if (showDialogs)
                     ShowPopupMessage(
                         $"OptiScaler.ini was not found for {game.Name}. Inject OptiScaler into this game first.",
-                        "OptiScaler Injector");
+                        "OptiScaler Manager");
                 return;
             }
 
             var confirm = MessageBox.Show(
                 $"Apply the global default upscaler '{selected}' to {game.Name}?\n\nThis updates the Dx11, Dx12 and Vulkan upscaler selections in OptiScaler.ini. It replaces the current selections in that file.",
-                "OptiScaler Injector — Apply default upscaler",
+                "OptiScaler Manager — Apply default upscaler",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
@@ -3269,13 +3270,13 @@ namespace OptiScalerInjector
                 if (showDialogs)
                     ShowPopupMessage(
                         $"Applied '{selected}' to {game.Name}.\n\nDX11: {dx11}\nDX12: {dx12}\nVulkan: {vulkan}\n\nRestart the game for OptiScaler to read the updated configuration.",
-                        "OptiScaler Injector");
+                        "OptiScaler Manager");
             }
             catch (Exception ex)
             {
                 logger.Error(ex, $"OptiScalerInjector: failed applying global default upscaler to '{game.Name}'.");
                 if (showDialogs)
-                    ShowPopupErrorMessage(ex.Message, "OptiScaler Injector");
+                    ShowPopupErrorMessage(ex.Message, "OptiScaler Manager");
             }
         }
 
@@ -3292,7 +3293,7 @@ namespace OptiScalerInjector
                 ? $"No known DLSS/FSR/XeSS signature files were found for '{game.Name}'."
                 : $"Detected for '{game.Name}': {string.Join(", ", detected)}") + proxyNote;
 
-            ShowPopupMessage(msg, "OptiScaler Injector — Detection");
+            ShowPopupMessage(msg, "OptiScaler Manager — Detection");
         }
 
         // Old overrides store an EXE path; new overrides store the selected folder.
@@ -3336,7 +3337,7 @@ namespace OptiScalerInjector
             catch (Exception ex)
             {
                 logger.Warn("OptiScalerInjector: could not open the folder picker: " + ex);
-                ShowPopupErrorMessage("Could not open the folder picker. Check the Playnite log.", "OptiScaler Injector");
+                ShowPopupErrorMessage("Could not open the folder picker. Check the Playnite log.", "OptiScaler Manager");
                 return false;
             }
             if (string.IsNullOrWhiteSpace(selected)) return false;
@@ -3345,7 +3346,7 @@ namespace OptiScalerInjector
             catch { return false; }
             if (!Directory.Exists(folder) || UpscalerDetector.IsInjectorInternalPath(folder))
             {
-                ShowPopupErrorMessage("Select an existing game folder outside OptiScaler's backup or payload folders.", "OptiScaler Injector");
+                ShowPopupErrorMessage("Select an existing game folder outside OptiScaler's backup or payload folders.", "OptiScaler Manager");
                 return false;
             }
             settings.SetGameExecutableOverride(game.Id, folder);

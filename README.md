@@ -1,4 +1,4 @@
-# OptiScaler Injector
+# OptiScaler Manager
 
 A [Playnite](https://playnite.link) extension that installs [OptiScaler](https://github.com/optiscaler/OptiScaler) into your games and manages it per game.
 

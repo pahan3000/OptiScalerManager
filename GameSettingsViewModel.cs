@@ -336,7 +336,7 @@ namespace OptiScalerInjector
                     {
                         plugin.ShowPopupErrorMessage(
                             "Could not apply HelixSR DLSS model \"" + n + "\":\n" + ex.Message,
-                            "OptiScaler Injector");
+                            "OptiScaler Manager");
                     }
                     catch { }
                 }
@@ -510,14 +510,14 @@ namespace OptiScalerInjector
                         plugin.ShowPopupMessage(
                             "HelixSR DLSS is not built yet. The HelixSR download only ships HLX FSR 4 ready to use; HLX DLSS's network is built on your PC by HelixSR's setup (it needs a one-time NVIDIA DLSS download).\n\n" +
                             "Open Settings > Downloads > FSR 4 INT8 > HelixSR and press Verify (or Update) to build it, then pick HelixSR DLSS again.",
-                            "OptiScaler Injector — HelixSR DLSS");
+                            "OptiScaler Manager — HelixSR DLSS");
                         RestoreFsr4ModeSelection();
                         return;
                     }
                     if (!string.Equals(channel, "helixsr", StringComparison.OrdinalIgnoreCase) &&
                         System.Windows.MessageBox.Show(
                             "HelixSR DLSS runs through this OptiScaler build's DLSS library hook. It works best on the HelixSR Scaler build, but Stable and Nightly can use it too.\n\nContinue?",
-                            "OptiScaler Injector — HelixSR compatibility", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning) != System.Windows.MessageBoxResult.Yes)
+                            "OptiScaler Manager — HelixSR compatibility", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning) != System.Windows.MessageBoxResult.Yes)
                     {
                         RestoreFsr4ModeSelection();
                         return;
@@ -701,7 +701,7 @@ namespace OptiScalerInjector
                 {
                     OnPropertyChanged(nameof(LatencyFpsLimitText));
                     plugin.ShowPopupErrorMessage(
-                        "FPS limit must be a number from 0 (off) to 1000.", "OptiScaler Injector");
+                        "FPS limit must be a number from 0 (off) to 1000.", "OptiScaler Manager");
                 }
             }
         }
@@ -877,7 +877,7 @@ namespace OptiScalerInjector
                 {
                     plugin.ShowPopupErrorMessage(
                         "The injection folder could not be found. Choose a folder first.",
-                        "OptiScaler Injector");
+                        "OptiScaler Manager");
                     return;
                 }
                 try
@@ -890,7 +890,7 @@ namespace OptiScalerInjector
                 }
                 catch (Exception ex)
                 {
-                    plugin.ShowPopupErrorMessage("Could not open the injection folder: " + ex.Message, "OptiScaler Injector");
+                    plugin.ShowPopupErrorMessage("Could not open the injection folder: " + ex.Message, "OptiScaler Manager");
                 }
             });
 
@@ -1555,7 +1555,7 @@ namespace OptiScalerInjector
                 // Invalid input: snap the box back to the last good value.
                 OnPropertyChanged(propertyName);
                 plugin.ShowPopupErrorMessage(
-                    "Ratios must be numbers of 1.0 or higher (e.g. 1.5).", "OptiScaler Injector");
+                    "Ratios must be numbers of 1.0 or higher (e.g. 1.5).", "OptiScaler Manager");
             }
         }
 
@@ -1593,7 +1593,7 @@ namespace OptiScalerInjector
             if (!QualityRatioOverrides.Apply(TargetFolder, isPresetOverrideEnabled,
                     qualityRatioText, balancedRatioText, performanceRatioText, ultraPerformanceRatioText, out var error))
             {
-                plugin.ShowPopupErrorMessage(error, "OptiScaler Injector");
+                plugin.ShowPopupErrorMessage(error, "OptiScaler Manager");
                 RefreshPresetOverrideState();
                 RefreshLatencyState();
             }
@@ -1613,7 +1613,7 @@ namespace OptiScalerInjector
             if (suppressLatencyApply || !IsLatencyEnabled) return;
             if (!LatencySettings.Write(TargetFolder, section, key, value, out var error))
             {
-                plugin.ShowPopupErrorMessage(error, "OptiScaler Injector");
+                plugin.ShowPopupErrorMessage(error, "OptiScaler Manager");
                 RefreshLatencyState();
             }
         }

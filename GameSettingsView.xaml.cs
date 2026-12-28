@@ -45,7 +45,7 @@ namespace OptiScalerInjector
                 {
                     plugin.ShowPopupErrorMessage(
                         "Could not open global settings:\n" + ex.Message,
-                        "OptiScaler Injector");
+                        "OptiScaler Manager");
                 }
             }));
         }

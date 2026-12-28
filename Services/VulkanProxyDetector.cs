@@ -7,7 +7,7 @@ using System.Text;
 namespace OptiScalerInjector.Services
 {
     // Strong signals in the actual injection directory: an installed DXVK module, a Vulkan import in the
-    // selected game executable, or (GraphicsApiDetector, ported from the ReShade Injector extension) Vulkan
+    // selected game executable, or (GraphicsApiDetector, ported from the ReShade Manager extension) Vulkan
     // loaded at run time by an exe / game DLL with no Direct3D (shadPS4-style emulators, volk, SDL).
     // The detector only ever says "Vulkan" when there is no Direct3D import, so DirectX games keep their normal proxy.
     internal static class VulkanProxyDetector

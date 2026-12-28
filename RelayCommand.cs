@@ -32,7 +32,7 @@ namespace OptiScalerInjector
         public void Execute(object parameter)
         {
             try { execute(); }
-            catch (Exception ex) { logger.Error(ex, "OptiScaler Injector: command failed"); }
+            catch (Exception ex) { logger.Error(ex, "OptiScaler Manager: command failed"); }
         }
     }
 }

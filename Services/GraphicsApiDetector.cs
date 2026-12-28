@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 
 namespace OptiScalerInjector.Services
 {
-    /// <summary>Graphics API a game uses (ported from the ReShade Injector extension).</summary>
+    /// <summary>Graphics API a game uses (ported from the ReShade Manager extension).</summary>
     public enum GraphicsApi
     {
         Unknown,
@@ -32,7 +32,7 @@ namespace OptiScalerInjector.Services
     /// engines whose renderer lives in a DLL next to a thin exe, and games told which API to use on the command line.
     ///
     /// Self-contained on purpose (it only needs PeImportReader, GraphicsApi and the namespace's enums), so the same
-    /// file can be dropped into another extension (this copy came from the ReShade Injector extension). Every method is safe to call on the UI thread's behalf from a worker:
+    /// file can be dropped into another extension (this copy came from the ReShade Manager extension). Every method is safe to call on the UI thread's behalf from a worker:
     /// results are cached per file (path, size, timestamp), and the string scan only reads data sections, never code or resources.
     /// </summary>
     public static class GraphicsApiDetector

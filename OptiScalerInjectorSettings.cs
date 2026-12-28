@@ -114,7 +114,7 @@ namespace OptiScalerInjector
         }
 
         private bool showTopPanelButton = true;
-        /// <summary>Show the OptiScaler Injector icon in Playnite's top bar.</summary>
+        /// <summary>Show the OptiScaler Manager icon in Playnite's top bar.</summary>
         public bool ShowTopPanelButton
         {
             get => showTopPanelButton;
@@ -129,7 +129,7 @@ namespace OptiScalerInjector
             set => SetValue(ref showPopups, value);
         }
 
-        private string themePreset = "Steam";
+        private string themePreset = "Follow Playnite";
         /// <summary>Appearance preset for the extension's settings and per-game panel.</summary>
         public string ThemePreset
         {
@@ -137,7 +137,8 @@ namespace OptiScalerInjector
             set => SetValue(ref themePreset,
                 string.Equals(value, "Steam Dark", StringComparison.OrdinalIgnoreCase) ? "Steam Dark" :
                 (string.Equals(value, "Windows 11", StringComparison.OrdinalIgnoreCase) ||
-                 string.Equals(value, "Dark Blue", StringComparison.OrdinalIgnoreCase)) ? "Windows 11" : "Steam");
+                 string.Equals(value, "Dark Blue", StringComparison.OrdinalIgnoreCase)) ? "Windows 11" :
+                string.Equals(value, "Steam", StringComparison.OrdinalIgnoreCase) ? "Steam" : "Follow Playnite");
         }
 
         private bool glassEffect;

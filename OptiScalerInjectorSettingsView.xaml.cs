@@ -205,7 +205,7 @@ namespace OptiScalerInjector
             var folder = Settings?.EnsureOptiScalerFolder();
             if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
             {
-                ShowPopupMessage("Could not open the extension data folder.", "OptiScaler Injector",
+                ShowPopupMessage("Could not open the extension data folder.", "OptiScaler Manager",
                     MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
@@ -219,7 +219,7 @@ namespace OptiScalerInjector
             }
             catch (Exception ex)
             {
-                ShowPopupMessage(ex.Message, "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowPopupMessage(ex.Message, "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -258,7 +258,7 @@ namespace OptiScalerInjector
             if (!string.IsNullOrWhiteSpace(Settings.Fsr412Folder)) return true;
             ShowPopupMessage(
                 "Could not resolve the extension data folder for AMD driver files.",
-                "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Warning);
+                "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
 
@@ -270,19 +270,19 @@ namespace OptiScalerInjector
             {
                 ShowPopupMessage(
                     "None of the files were imported. Expected: " + string.Join(", ", Fsr412Toggler.DriverFileNames) + ".",
-                    "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             else if (missing.Count > 0)
             {
                 ShowPopupMessage(
                     "Imported " + string.Join(", ", imported) + ".\n\nStill missing: " + string.Join(", ", missing) + ".",
-                    "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Information);
+                    "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             else
             {
                 ShowPopupMessage(
                     "Imported " + string.Join(" and ", imported) + ".\n\nGames already using an FSR 4.1.2 mode pick the files up the next time that mode is applied (re-select it, switch builds, or use Update installed games).",
-                    "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Information);
+                    "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
 
@@ -296,7 +296,7 @@ namespace OptiScalerInjector
                 {
                     ShowPopupMessage(
                         "amdxcffx64.dll and amdvkffx64.dll were not found in System32 or the driver store. Install an AMD driver that ships FSR 4.1.2, or use \"Browse for files…\" to pick them from somewhere else.",
-                        "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
                 var imported = Fsr412Toggler.ImportFiles(found.Values, Settings.Fsr412Folder);
@@ -305,7 +305,7 @@ namespace OptiScalerInjector
             catch (Exception ex)
             {
                 ShowPopupMessage("Could not import the FSR 4.1.2 files:\n" + ex.Message,
-                    "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Error);
+                    "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -328,7 +328,7 @@ namespace OptiScalerInjector
             catch (Exception ex)
             {
                 ShowPopupMessage("Could not import the FSR 4.1.2 files:\n" + ex.Message,
-                    "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Error);
+                    "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -350,7 +350,7 @@ namespace OptiScalerInjector
             catch (Exception ex)
             {
                 ShowPopupMessage("Could not remove the imported files:\n" + ex.Message,
-                    "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Error);
+                    "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -495,7 +495,7 @@ namespace OptiScalerInjector
                     {
                         ShowPopupMessage(
                             "Could not resolve the extension data folder for custom FSR 4 DLLs.",
-                            "OptiScaler Injector",
+                            "OptiScaler Manager",
                             MessageBoxButton.OK,
                             MessageBoxImage.Error);
                         return;
@@ -525,7 +525,7 @@ namespace OptiScalerInjector
                 {
                     ShowPopupMessage(
                         "Could not import the custom FSR 4 DLL into the OptiScaler folder:\n" + ex.Message,
-                        "OptiScaler Injector",
+                        "OptiScaler Manager",
                         MessageBoxButton.OK,
                         MessageBoxImage.Error);
                 }
@@ -690,7 +690,7 @@ namespace OptiScalerInjector
                 ShowPopupMessage(
                     "Silent HelixSR Desktop install failed:\n" + ex.Message +
                     "\n\nYou can still use Install from archive… or download the setup exe from GitHub.",
-                    "OptiScaler Injector — HelixSR Desktop",
+                    "OptiScaler Manager — HelixSR Desktop",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
@@ -896,7 +896,7 @@ namespace OptiScalerInjector
             {
                 ShowPopupMessage(
                     "Could not resolve the extension data folder for HelixSR.",
-                    "OptiScaler Injector — HelixSR",
+                    "OptiScaler Manager — HelixSR",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
                 return;
@@ -971,7 +971,7 @@ namespace OptiScalerInjector
             {
                 ShowPopupMessage(
                     string.Join("\n", statusLines),
-                    "OptiScaler Injector — HelixSR Verify",
+                    "OptiScaler Manager — HelixSR Verify",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
                 SetHelixSrStatus("HelixSR " + currentTag + " — verified, no changes.");
@@ -983,7 +983,7 @@ namespace OptiScalerInjector
 
             var answer = ShowPopupMessage(
                 string.Join("\n", statusLines),
-                "OptiScaler Injector — HelixSR Verify",
+                "OptiScaler Manager — HelixSR Verify",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning);
 
@@ -1006,7 +1006,7 @@ namespace OptiScalerInjector
                     var updateAnswer = ShowPopupMessage(
                         "Shader compile finished, but no HLX FSR 4 DLL is present yet.\n\n" +
                         "Check GitHub and download a HelixSR update to restore the FSR 4 DLLs?",
-                        "OptiScaler Injector — HelixSR Verify",
+                        "OptiScaler Manager — HelixSR Verify",
                         MessageBoxButton.YesNo,
                         MessageBoxImage.Question);
                     if (updateAnswer == MessageBoxResult.Yes)
@@ -1076,7 +1076,7 @@ namespace OptiScalerInjector
                     ShowPopupMessage(
                         "Local rebuild finished, but the package is still incomplete:\n" + stillMissing +
                         "\n\nYou may need a full HelixSR release zip (Install from archive…) if files are missing from disk.",
-                        "OptiScaler Injector — HelixSR",
+                        "OptiScaler Manager — HelixSR",
                         MessageBoxButton.OK,
                         MessageBoxImage.Warning);
                     return;
@@ -1091,7 +1091,7 @@ namespace OptiScalerInjector
                     "Rebuilt HelixSR from the local install (no download).\n\n" +
                     (packageSummary ?? "") +
                     "\n\nGames that use the HelixSR Scaler were refreshed." + propagation,
-                    "OptiScaler Injector — HelixSR",
+                    "OptiScaler Manager — HelixSR",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
             }
@@ -1100,7 +1100,7 @@ namespace OptiScalerInjector
                 SetHelixSrStatus("Local rebuild failed.");
                 ShowPopupMessage(
                     "HelixSR local rebuild failed:\n" + ex.Message,
-                    "OptiScaler Injector — HelixSR",
+                    "OptiScaler Manager — HelixSR",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
@@ -1129,7 +1129,7 @@ namespace OptiScalerInjector
             {
                 ShowPopupMessage(
                     "Could not resolve the extension data folder for HelixSR.",
-                    "OptiScaler Injector — HelixSR",
+                    "OptiScaler Manager — HelixSR",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
                 return;
@@ -1170,7 +1170,7 @@ namespace OptiScalerInjector
                             "\n" + (localSummary ?? "") +
                             (hasNetwork ? "" : "\n\nShader network is still MISSING — use \"Install from archive…\" with a local HelixSR zip, or retry when GitHub is reachable.") +
                             "\n\nYour local files were not changed.",
-                            "OptiScaler Injector — HelixSR",
+                            "OptiScaler Manager — HelixSR",
                             MessageBoxButton.OK,
                             MessageBoxImage.Warning);
                         return;
@@ -1202,7 +1202,7 @@ namespace OptiScalerInjector
                         "Installed: " + downloadInfo.Tag + "\n" +
                         (sameSummary ?? "") +
                         "\n\nNo download was started.",
-                        "OptiScaler Injector — HelixSR",
+                        "OptiScaler Manager — HelixSR",
                         MessageBoxButton.OK,
                         MessageBoxImage.Information);
                     return;
@@ -1227,7 +1227,7 @@ namespace OptiScalerInjector
                             completeSummary +
                             "\n\nEverything is in the package — you're good to go." +
                             "\n\nGames that use the HelixSR Scaler were refreshed." + reuseSummary,
-                            "OptiScaler Injector — HelixSR",
+                            "OptiScaler Manager — HelixSR",
                             MessageBoxButton.OK,
                             MessageBoxImage.Information);
                         return;
@@ -1406,7 +1406,7 @@ namespace OptiScalerInjector
                     "\n\n" + packageSummary +
                     "\n\nEverything is in the package — you're good to go." +
                     "\n\nGames that use the HelixSR Scaler were refreshed." + propagationSummary,
-                    "OptiScaler Injector — HelixSR",
+                    "OptiScaler Manager — HelixSR",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
             }
@@ -1415,7 +1415,7 @@ namespace OptiScalerInjector
                 SetHelixSrStatus(isUpdate ? "Update failed." : "Install failed.");
                 ShowPopupMessage(
                     (isUpdate ? "HelixSR update failed:\n" : "HelixSR install failed:\n") + ex.Message,
-                    "OptiScaler Injector — HelixSR",
+                    "OptiScaler Manager — HelixSR",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
@@ -1449,7 +1449,7 @@ namespace OptiScalerInjector
         {
             if (Settings == null || string.IsNullOrWhiteSpace(Settings.OptiScalerFolder) || !Directory.Exists(Settings.OptiScalerFolder))
             {
-                ShowPopupMessage("Set or install the OptiScaler folder first.", "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowPopupMessage("Set or install the OptiScaler folder first.", "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -1566,13 +1566,13 @@ namespace OptiScalerInjector
 
                 RefreshInstallButtonLabels();
                 ShowPopupMessage("Installed: " + string.Join(", ", installed) + "." + propagation,
-                    "OptiScaler Injector — Install from archive", MessageBoxButton.OK, MessageBoxImage.Information);
+                    "OptiScaler Manager — Install from archive", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
             catch (Exception ex)
             {
                 LogActivity("Failed: " + ex.Message);
-                ShowPopupMessage(ex.Message, "OptiScaler Injector — Install from archive", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowPopupMessage(ex.Message, "OptiScaler Manager — Install from archive", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
@@ -1593,7 +1593,7 @@ namespace OptiScalerInjector
 
             var result = ShowPopupMessage(
                 "Remove the managed HelixSR install and disable HelixSR for games that currently use it?\n\nGame OptiScaler builds and INI files will be kept.",
-                "OptiScaler Injector — HelixSR",
+                "OptiScaler Manager — HelixSR",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning);
             if (result != MessageBoxResult.Yes) return;
@@ -1611,12 +1611,12 @@ namespace OptiScalerInjector
 
                 SetHelixSrStatus("HelixSR removed. " + gameSummary);
                 RefreshInstallButtonLabels();
-                ShowPopupMessage("HelixSR removed.\n\n" + gameSummary, "OptiScaler Injector — HelixSR", MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowPopupMessage("HelixSR removed.\n\n" + gameSummary, "OptiScaler Manager — HelixSR", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
                 SetHelixSrStatus("Remove failed.");
-                ShowPopupMessage(ex.Message, "OptiScaler Injector — HelixSR", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowPopupMessage(ex.Message, "OptiScaler Manager — HelixSR", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
@@ -1888,7 +1888,7 @@ namespace OptiScalerInjector
                 "HelixSR needs NVIDIA DLSS 310.7.0 to build its local network.\n\n" +
                 "The extension can download that exact DLL once from NVIDIA's official GitHub and keep a private local cache so future HelixSR updates do not ask for it again.\n\n" +
                 "Download and cache it now?",
-                "OptiScaler Injector — HelixSR setup",
+                "OptiScaler Manager — HelixSR setup",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (answer != MessageBoxResult.Yes)
@@ -2420,7 +2420,7 @@ namespace OptiScalerInjector
         private async Task<bool> VerifyFsr4OverrideVariantAsync(string variant, bool updateRequested)
         {
             if (Settings == null) return false;
-            const string title = "OptiScaler Injector — FSR4 overrides";
+            const string title = "OptiScaler Manager — FSR4 overrides";
             var package = Fsr4ShaderOverrideToggler.NormalizePackage(Settings.Fsr4ShaderOverridePackage);
             var variantName = Fsr4ShaderOverrideToggler.NormalizeVariant(variant);
             var root = Path.Combine(Settings.Fsr4ShaderOverrideFolder, package, variantName);
@@ -2561,7 +2561,7 @@ namespace OptiScalerInjector
             }
             catch (Exception ex)
             {
-                ShowPopupMessage(ex.Message, "OptiScaler Injector — remove " + modeName, MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowPopupMessage(ex.Message, "OptiScaler Manager — remove " + modeName, MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
             ClearRemovedFsrModeSelections(modeName);
@@ -2581,7 +2581,7 @@ namespace OptiScalerInjector
             }
             catch (Exception ex)
             {
-                ShowPopupMessage(ex.Message, "OptiScaler Injector — remove " + modeName, MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowPopupMessage(ex.Message, "OptiScaler Manager — remove " + modeName, MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -2636,7 +2636,7 @@ namespace OptiScalerInjector
             if (Settings == null) return;
             if (string.IsNullOrWhiteSpace(Settings.OptiScalerFolder) || !Directory.Exists(Settings.OptiScalerFolder))
             {
-                ShowPopupMessage("Set or install the OptiScaler folder first.", "OptiScaler Injector — FSR4 overrides", MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowPopupMessage("Set or install the OptiScaler folder first.", "OptiScaler Manager — FSR4 overrides", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -2690,7 +2690,7 @@ namespace OptiScalerInjector
             catch (Exception ex)
             {
                 SetFsr4OverrideStatus("Install/update failed.");
-                ShowPopupMessage(ex.Message, "OptiScaler Injector — FSR4 overrides", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowPopupMessage(ex.Message, "OptiScaler Manager — FSR4 overrides", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
@@ -2936,7 +2936,7 @@ namespace OptiScalerInjector
         private void AnrFgGitHub_Click(object sender, RoutedEventArgs e)
         {
             try { OpenExternalUrl(AnrFgToggler.RepoUrl); }
-            catch (Exception ex) { ShowPopupMessage(ex.Message, "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Error); }
+            catch (Exception ex) { ShowPopupMessage(ex.Message, "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Error); }
         }
 
         private void SetAnrFgStatus(string text)
@@ -3006,7 +3006,7 @@ namespace OptiScalerInjector
         private async void AnrFgDownload_Click(object sender, RoutedEventArgs e)
         {
             if (Settings == null) return;
-            const string title = "OptiScaler Injector — ANR FG";
+            const string title = "OptiScaler Manager — ANR FG";
             if (string.IsNullOrWhiteSpace(Settings.OptiScalerFolder) || !Directory.Exists(Settings.OptiScalerFolder))
             {
                 ShowPopupMessage("Set or install the OptiScaler folder first; ANR FG is kept beside it.", title, MessageBoxButton.OK, MessageBoxImage.Information);
@@ -3101,7 +3101,7 @@ namespace OptiScalerInjector
                 "Remove the downloaded ANR FG package?\n\n" + Settings.AnrFgFolder +
                 "\n\nGames that already use ANR FG keep their copy (turn it off per game to remove it there). " +
                 "Turning it on for another game needs the download again.",
-                "OptiScaler Injector — Remove ANR FG", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                "OptiScaler Manager — Remove ANR FG", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (confirm != MessageBoxResult.Yes) return;
             try
             {
@@ -3113,7 +3113,7 @@ namespace OptiScalerInjector
             }
             catch (Exception ex)
             {
-                ShowPopupMessage("Could not remove ANR FG:\n" + ex.Message, "OptiScaler Injector — Remove ANR FG", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowPopupMessage("Could not remove ANR FG:\n" + ex.Message, "OptiScaler Manager — Remove ANR FG", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -3135,19 +3135,19 @@ namespace OptiScalerInjector
                             : OptiScalerGitHubUrl;
                 OpenExternalUrl(url);
             }
-            catch (Exception ex) { ShowPopupMessage(ex.Message, "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Error); }
+            catch (Exception ex) { ShowPopupMessage(ex.Message, "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Error); }
         }
 
         private void HelixSrGitHub_Click(object sender, RoutedEventArgs e)
         {
             try { OpenExternalUrl(HelixSrGitHubUrl); }
-            catch (Exception ex) { ShowPopupMessage(ex.Message, "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Error); }
+            catch (Exception ex) { ShowPopupMessage(ex.Message, "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Error); }
         }
 
         private void CybomanGitHub_Click(object sender, RoutedEventArgs e)
         {
             try { OpenExternalUrl(CybomanGitHubUrl); }
-            catch (Exception ex) { ShowPopupMessage(ex.Message, "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Error); }
+            catch (Exception ex) { ShowPopupMessage(ex.Message, "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Error); }
         }
 
         private void RefreshDownloadChannelUi()
@@ -3226,7 +3226,7 @@ namespace OptiScalerInjector
             if (string.Equals(channel, "helixsr", StringComparison.OrdinalIgnoreCase))
             {
                 ShowPopupMessage("The HelixSR Scaler is part of HelixSR, so it is removed together with HelixSR (HelixSR section > Remove).",
-                    "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Information);
+                    "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -3235,7 +3235,7 @@ namespace OptiScalerInjector
             var folder = Settings.GetOptiScalerBuildFolder(channel);
             if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
             {
-                ShowPopupMessage("No " + name + " build is installed.", "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowPopupMessage("No " + name + " build is installed.", "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -3246,7 +3246,7 @@ namespace OptiScalerInjector
             var confirm = ShowPopupMessage(
                 "Remove the " + name + " OptiScaler build?\n\n" + folder +
                 "\n\nGames that already have OptiScaler keep their files. Injecting or updating a game that uses this build needs it downloaded or installed again first." + detail,
-                "OptiScaler Injector — Remove build", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                "OptiScaler Manager — Remove build", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (confirm != MessageBoxResult.Yes) return;
 
             Mouse.OverrideCursor = Cursors.Wait;
@@ -3280,7 +3280,7 @@ namespace OptiScalerInjector
             {
                 LogActivity("Failed: " + ex.Message);
                 ShowPopupMessage("Could not remove the build completely (a file may be in use):\n" + ex.Message,
-                    "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Error);
+                    "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
@@ -3340,12 +3340,12 @@ namespace OptiScalerInjector
                 SetDownloadStatus("Updating OptiScaler DLLs in installed games…");
                 var summary = Settings.UpdateInstalledGames();
                 SetDownloadStatus(summary);
-                ShowPopupMessage(summary, "OptiScaler Injector — installed games", MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowPopupMessage(summary, "OptiScaler Manager — installed games", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
                 SetDownloadStatus("Installed-game update failed.");
-                ShowPopupMessage(ex.Message, "OptiScaler Injector — installed games", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowPopupMessage(ex.Message, "OptiScaler Manager — installed games", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
@@ -3376,7 +3376,7 @@ namespace OptiScalerInjector
             catch (Exception ex)
             {
                 SetDownloadStatus("Update check failed.");
-                ShowPopupMessage(ex.Message, "OptiScaler Injector — update check", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowPopupMessage(ex.Message, "OptiScaler Manager — update check", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
             finally
@@ -3390,7 +3390,7 @@ namespace OptiScalerInjector
                 var result = ShowPopupMessage(
                     "Updates were found:\n\n" + report.Summary +
                     "\n\nInstall these updates now? Games that already have OptiScaler installed will also be refreshed.", 
-                    "OptiScaler Injector — updates available",
+                    "OptiScaler Manager — updates available",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question);
                 if (result == MessageBoxResult.Yes)
@@ -3399,7 +3399,7 @@ namespace OptiScalerInjector
             else
             {
                 ShowPopupMessage(report.Summary,
-                    report.HasIncompleteChecks ? "OptiScaler Injector — check incomplete" : "OptiScaler Injector — up to date",
+                    report.HasIncompleteChecks ? "OptiScaler Manager — check incomplete" : "OptiScaler Manager — up to date",
                     MessageBoxButton.OK,
                     report.HasIncompleteChecks ? MessageBoxImage.Warning : MessageBoxImage.Information);
             }
@@ -3434,7 +3434,7 @@ namespace OptiScalerInjector
                     Process.Start(new ProcessStartInfo { FileName = DiscordTestBuildsUrl, UseShellExecute = true });
                     SetDownloadStatus("Discord test builds do not expose a stable release asset API; opened the channel.");
                 }
-                catch (Exception ex) { ShowPopupMessage(ex.Message, "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Error); }
+                catch (Exception ex) { ShowPopupMessage(ex.Message, "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Error); }
                 return;
             }
 
@@ -3499,7 +3499,7 @@ namespace OptiScalerInjector
             catch (Exception ex)
             {
                 SetDownloadStatus("Download/install failed.");
-                ShowPopupMessage("OptiScaler download failed:\n" + ex.Message, "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowPopupMessage("OptiScaler download failed:\n" + ex.Message, "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
@@ -3519,7 +3519,7 @@ namespace OptiScalerInjector
         private async Task<bool> VerifyOptiScalerBuildAsync(string channel, bool updateRequested)
         {
             if (Settings == null) return false;
-            const string title = "OptiScaler Injector";
+            const string title = "OptiScaler Manager";
             var folder = Settings.GetOptiScalerBuildFolder(channel);
             var dllPath = OptiScalerLayout.FindSourceFile(folder, "OptiScaler.dll");
             if (string.IsNullOrWhiteSpace(dllPath)) return true; // nothing installed after all: plain download
@@ -3640,7 +3640,7 @@ namespace OptiScalerInjector
             if (Settings == null) return;
             var result = ShowPopupMessage(
                 "Check for and install the latest managed OptiScaler, HelixSR, and configured FSR DLL packages?\n\nThis may replace managed files and refresh DLLs in installed games.",
-                "OptiScaler Injector — update managed DLLs",
+                "OptiScaler Manager — update managed DLLs",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (result != MessageBoxResult.Yes) return;
@@ -4080,7 +4080,7 @@ namespace OptiScalerInjector
                 if (!silent)
                     ShowPopupMessage(
                         string.Join(Environment.NewLine, notes),
-                        "OptiScaler Injector — update all",
+                        "OptiScaler Manager — update all",
                         MessageBoxButton.OK,
                         failures.Count > 0 ? MessageBoxImage.Warning : MessageBoxImage.Information);
             }
@@ -4094,7 +4094,7 @@ namespace OptiScalerInjector
                     ShowPopupMessage(
                         "Update all stopped because one source failed:\n\n" + ex.Message +
                         (notes.Count > 0 ? "\n\nCompleted before the failure:\n" + string.Join(Environment.NewLine, notes) : string.Empty),
-                        "OptiScaler Injector — update all",
+                        "OptiScaler Manager — update all",
                         MessageBoxButton.OK,
                         MessageBoxImage.Error);
             }
@@ -4129,7 +4129,7 @@ namespace OptiScalerInjector
             var confirm = ShowPopupMessage(
                 "Write the Latency & FPS values above into the OptiScaler.ini of every game that already has OptiScaler installed?\n\n" +
                 "This overwrites those options in each game, including any per-game choices.",
-                "OptiScaler Injector", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                "OptiScaler Manager", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
 
             string summary;
@@ -4142,7 +4142,7 @@ namespace OptiScalerInjector
                 summary = "Could not apply the values: " + ex.Message;
             }
 
-            ShowPopupMessage(summary, "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Information);
+            ShowPopupMessage(summary, "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void SetDownloadStatus(string text)
@@ -4269,7 +4269,7 @@ namespace OptiScalerInjector
             {
                 var overwrite = ShowPopupMessage(
                     $"Replace the managed {selectedChannel} build?\n{extractDir}\n\nThe build folder will be replaced completely. User game configs are not stored here.",
-                    "OptiScaler Injector", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                    "OptiScaler Manager", MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (overwrite != MessageBoxResult.Yes)
                     return "Update cancelled.";
             }
@@ -4307,7 +4307,7 @@ namespace OptiScalerInjector
                     ShowPopupMessage(
                         (isUpdate ? "Updated" : "Installed") + $" OptiScaler {selectedChannel} build to:\n" + extractDir +
                         "\n\n" + bulkSummary,
-                        "OptiScaler Injector", MessageBoxButton.OK, MessageBoxImage.Information);
+                        "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 return (isUpdate ? "Updated" : "Installed") + $" OptiScaler {selectedChannel}. " + bulkSummary;
             }
