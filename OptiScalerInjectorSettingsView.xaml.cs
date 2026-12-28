@@ -1023,7 +1023,7 @@ namespace OptiScalerInjector
         /// Rebuilds the HelixSR network / Preset K / package pieces from the files already on disk.
         /// Does not contact GitHub or download anything.
         /// </summary>
-        private async Task RepairHelixSrLocalAsync(string installDir, string currentTag)
+        private async Task RepairHelixSrLocalAsync(string installDir, string currentTag, bool vulkan = false)
         {
             if (Settings == null) return;
 
@@ -1059,7 +1059,7 @@ namespace OptiScalerInjector
                                     DownloadProgressText.Text = "HelixSR setup: " + msg;
                                 }
                             }
-                        }));
+                        }, vulkan: vulkan));
                     }
                     catch { }
                     // No -Rebuild: setup builds whatever is missing and reuses its own build cache
@@ -1678,7 +1678,7 @@ namespace OptiScalerInjector
         }
 
 
-        private static void RunHelixSrSetup(string installDir, string dlssPath, bool isNgxGeneration, bool isModernFsrGeneration, Action<string, int?> progress = null, bool forceRebuild = false)
+        private static void RunHelixSrSetup(string installDir, string dlssPath, bool isNgxGeneration, bool isModernFsrGeneration, Action<string, int?> progress = null, bool forceRebuild = false, bool vulkan = false)
         {
             // Prefer PowerShell entry (HelixSR 3.x). The .bat only wraps it and ends with "pause".
             var setupPs1 = Directory.GetFiles(installDir, "helixsr-setup.ps1", SearchOption.AllDirectories).FirstOrDefault();
@@ -1708,8 +1708,10 @@ namespace OptiScalerInjector
                 }
                 // -Rebuild only when asked for: it also disables HelixSR's build cache. A missing network is built
                 // by setup without it (restored from the cache when the same build is cached).
-                if (forceRebuild)
+                if (forceRebuild || vulkan)
                     args.Append(" -Rebuild");
+                if (vulkan)
+                    args.Append(" -Vulkan");
 
                 psi = new ProcessStartInfo
                 {
@@ -3150,6 +3152,71 @@ namespace OptiScalerInjector
             catch (Exception ex) { ShowPopupMessage(ex.Message, "OptiScaler Manager", MessageBoxButton.OK, MessageBoxImage.Error); }
         }
 
+        private string[] HelixSrSourceFolders() => new[] { Settings.HelixSrFolder, Settings.HelixSrScalerFolder };
+
+        private void RefreshHelixSrSwitches(bool show)
+        {
+            if (HelixSrSwitches == null) return;
+            HelixSrSwitches.Visibility = show && Settings != null ? Visibility.Visible : Visibility.Collapsed;
+            if (!show || Settings == null) return;
+
+            HelixSrPresetKToggle.IsChecked = Settings.HelixSrDlssModel == "K";
+            HelixSrVulkan.GetState(HelixSrSourceFolders(), out var on, out var off);
+            HelixSrVulkanToggle.IsChecked = on;
+            HelixSrVulkanToggle.IsEnabled = on || off;
+            HelixSrVulkanBuildButton.Visibility = on || off ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        private void HelixSrPresetK_Click(object sender, RoutedEventArgs e)
+        {
+            if (Settings == null) return;
+            var on = HelixSrPresetKToggle.IsChecked == true;
+            if (on && !HelixSrToggler.HasPresetK(Settings.HelixSrFolder))
+            {
+                HelixSrPresetKToggle.IsChecked = false;
+                ShowPopupMessage("Preset K is not built yet. Press Verify to build it.", "OptiScaler Manager — HelixSR",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            // Applied to the games when the settings are saved.
+            Settings.HelixSrDlssModel = on ? "K" : "E";
+        }
+
+        private void HelixSrVulkan_Click(object sender, RoutedEventArgs e)
+        {
+            if (Settings == null) return;
+            var on = HelixSrVulkanToggle.IsChecked == true;
+            var errors = new System.Collections.Generic.List<string>();
+            Mouse.OverrideCursor = Cursors.Wait;
+            try
+            {
+                var folders = HelixSrSourceFolders().Concat(Settings.HelixSrGameFolders()).ToList();
+                var changed = HelixSrVulkan.Set(folders, on, errors);
+                HelixSrVulkan.RememberOff(Settings.HelixSrFolder, !on);
+                SetHelixSrStatus($"Vulkan kernels {(on ? "on" : "off")}: {changed} HelixSR copies changed.");
+            }
+            catch (Exception ex) { errors.Add(ex.Message); }
+            finally { Mouse.OverrideCursor = null; }
+
+            if (errors.Count > 0)
+                ShowPopupMessage("Vulkan kernels (close any running game and try again):\n" + string.Join("\n", errors),
+                    "OptiScaler Manager — HelixSR", MessageBoxButton.OK, MessageBoxImage.Error);
+            RefreshDownloadChannelUi();
+        }
+
+        private async void HelixSrVulkanBuild_Click(object sender, RoutedEventArgs e)
+        {
+            if (Settings == null) return;
+            var installDir = Settings.HelixSrFolder;
+            var tag = ReadInstalledHelixSrVersion(installDir);
+            HelixSrVulkanBuildButton.IsEnabled = false;
+            HelixSrVulkan.RememberOff(installDir, false);
+            await RepairHelixSrLocalAsync(installDir, tag, vulkan: true).ConfigureAwait(true);
+            SaveHelixSrNetworkCache(installDir, SnapshotHelixSrRuntimeLengths(installDir), tag);
+            HelixSrVulkanBuildButton.IsEnabled = true;
+            RefreshDownloadChannelUi();
+        }
+
         private void RefreshDownloadChannelUi()
         {
             // Downloads action channel — independent of default build selection.
@@ -3183,6 +3250,7 @@ namespace OptiScalerInjector
             var hasNightly = Settings?.HasNightlyOptiScalerBuild == true;
             var hasDiscord = Settings?.HasDiscordOptiScalerBuild == true;
             var hasHelixSr = IsHelixSrInstalled();
+            RefreshHelixSrSwitches(isHelixSr && hasHelixSr);
             if (StableBuildInstalledBadge != null) StableBuildInstalledBadge.Visibility = hasStable ? Visibility.Visible : Visibility.Collapsed;
             if (NightlyBuildInstalledBadge != null) NightlyBuildInstalledBadge.Visibility = hasNightly ? Visibility.Visible : Visibility.Collapsed;
             if (DiscordBuildInstalledBadge != null) DiscordBuildInstalledBadge.Visibility = hasDiscord ? Visibility.Visible : Visibility.Collapsed;

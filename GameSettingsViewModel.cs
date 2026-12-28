@@ -307,8 +307,11 @@ namespace OptiScalerInjector
 
                 public ICommand ToggleForceFsr4Int8OverHelixSrCommand { get; }
 
-        public System.Collections.Generic.List<string> HelixSrDlssModelOptions { get; } =
-            new System.Collections.Generic.List<string> { "E", "K" };
+        public bool IsHelixSrPresetK
+        {
+            get => helixSrDlssModel == "K";
+            set => HelixSrDlssModel = value ? "K" : "E";
+        }
 
         private string helixSrDlssModel = "E";
         public string HelixSrDlssModel
@@ -332,6 +335,7 @@ namespace OptiScalerInjector
                     // Roll back UI if apply failed (e.g. Preset K not built).
                     helixSrDlssModel = previous;
                     OnPropertyChanged(nameof(HelixSrDlssModel));
+                    OnPropertyChanged(nameof(IsHelixSrPresetK));
                     try
                     {
                         plugin.ShowPopupErrorMessage(
@@ -374,6 +378,7 @@ namespace OptiScalerInjector
             {
                 helixSrDlssModel = saved;
                 OnPropertyChanged(nameof(HelixSrDlssModel));
+                OnPropertyChanged(nameof(IsHelixSrPresetK));
             }
         }
 

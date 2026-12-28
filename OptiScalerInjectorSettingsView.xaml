@@ -509,20 +509,6 @@
             <Grid Style="{StaticResource SwitchRowStyle}" Margin="0,0,0,8" Visibility="{Binding IsHelixSrChannelSelected, Converter={StaticResource BoolToVis}}">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="160"/>
-              </Grid.ColumnDefinitions>
-              <Border Grid.ColumnSpan="2" Background="{DynamicResource UiCard}" CornerRadius="4" IsHitTestVisible="False"/>
-              <StackPanel Grid.Column="0" Margin="16,8,16,8">
-                <TextBlock Text="HelixSR DLSS model"/>
-                <TextBlock Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Text="Model E (default) or Preset K (sharper). Both are built with setup."/>
-              </StackPanel>
-              <ComboBox Grid.Column="1" VerticalAlignment="Center" MinHeight="34"
-                        ItemsSource="{Binding HelixSrDlssModelOptions}"
-                        SelectedItem="{Binding HelixSrDlssModel, Mode=TwoWay}"/>
-            </Grid>
-            <Grid Style="{StaticResource SwitchRowStyle}" Margin="0,0,0,8" Visibility="{Binding IsHelixSrChannelSelected, Converter={StaticResource BoolToVis}}">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
               </Grid.ColumnDefinitions>
               <Border Grid.ColumnSpan="2" Background="{DynamicResource UiCard}" CornerRadius="4" IsHitTestVisible="False"/>
@@ -670,7 +656,7 @@
             <StackPanel Visibility="{Binding IsChecked, ElementName=TabOptiScaler, Converter={StaticResource BoolToVis}}">
               <Border Style="{StaticResource DownloadCard}">
                 <Grid>
-                  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                   <StackPanel Grid.Row="0" Grid.ColumnSpan="2">
                     <WrapPanel Margin="0,0,0,2">
@@ -698,6 +684,17 @@
                     </WrapPanel>
                   </Grid>
                   <TextBlock x:Name="DownloadStatusText" Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource ReShadeStatusText}" TextWrapping="Wrap" Margin="0,7,0,0"/>
+                  <StackPanel x:Name="HelixSrSwitches" Grid.Row="3" Grid.ColumnSpan="2" Margin="0,8,0,0" Visibility="Collapsed">
+                    <DockPanel Margin="0,0,0,0">
+                      <ToggleButton x:Name="HelixSrPresetKToggle" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitchStyle}" Click="HelixSrPresetK_Click"/>
+                      <TextBlock Text="Preset K" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel Margin="0,8,0,0">
+                      <ToggleButton x:Name="HelixSrVulkanToggle" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitchStyle}" Click="HelixSrVulkan_Click"/>
+                      <TextBlock Text="Vulkan kernels" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <Button x:Name="HelixSrVulkanBuildButton" Content="Build Vulkan kernels" ToolTip="Takes a long time" Click="HelixSrVulkanBuild_Click" Padding="10,4" Margin="0,8,0,0" HorizontalAlignment="Left" Visibility="Collapsed"/>
+                  </StackPanel>
                 </Grid>
               </Border>
             </StackPanel>

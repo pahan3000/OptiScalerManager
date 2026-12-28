@@ -1591,6 +1591,11 @@ namespace OptiScalerInjector
             return plugin.UpdateInstalledGames(channelFilter);
         }
 
+        internal List<string> HelixSrGameFolders()
+        {
+            return plugin == null ? new List<string>() : plugin.HelixSrGameFolders();
+        }
+
         internal string UpdateHelixSrInstalledGames()
         {
             if (plugin == null)

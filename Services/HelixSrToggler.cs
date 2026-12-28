@@ -557,7 +557,10 @@ namespace OptiScalerInjector.Services
             if (string.IsNullOrWhiteSpace(targetFolder) || !File.Exists(iniPath)) return;
             var dll = Path.Combine(targetFolder, "HelixSR", ScalerDllName);
             if (!File.Exists(dll)) throw new FileNotFoundException("HelixSR\\helixsr.dll is not in the game folder.", dll);
-            IniEditor.SetValue(iniPath, "Libraries", "NvngxDlssPath", dll);
+            // Stock builds do not read [HelixSR] DlssModel: Preset K means pointing them at K's own DLL.
+            var kDll = Path.Combine(targetFolder, "HelixSR", "k", ScalerDllName);
+            var wantsK = string.Equals(IniEditor.GetValue(iniPath, InjectorSection, DlssModelKey), "K", StringComparison.OrdinalIgnoreCase);
+            IniEditor.SetValue(iniPath, "Libraries", "NvngxDlssPath", wantsK && File.Exists(kDll) ? kDll : dll);
             IniEditor.SetValue(iniPath, "DLSS", "Enabled", "true");
         }
 
@@ -636,6 +639,9 @@ namespace OptiScalerInjector.Services
             IniEditor.SetValue(ini, "HelixSR", "DlssModel", model.ToLowerInvariant());
             IniEditor.SetValue(ini, InjectorSection, DlssModelKey, model);
             RemoveLegacyModelKeys(ini);
+            if (!IsHelixSrScalerBuildIni(ini) && File.Exists(Path.Combine(helixFolder, ScalerDllName)) &&
+                PointsAtFolder(IniEditor.GetValue(ini, "Libraries", "NvngxDlssPath"), helixFolder))
+                ApplyStockOptiScalerHosting(targetFolder, ini);
         }
 
         private static readonly string[] PresetKSideFiles = { "helixsr_modelk_kernels.pak", "helixsr_modelk_weights.bin" };

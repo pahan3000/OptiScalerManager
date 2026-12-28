@@ -2017,6 +2017,25 @@ namespace OptiScalerInjector
             catch { }
         }
 
+        /// <summary>The HelixSR folder of every game that has HelixSR enabled.</summary>
+        internal List<string> HelixSrGameFolders()
+        {
+            var folders = new List<string>();
+            foreach (var game in PlayniteApi.Database.Games.ToList())
+            {
+                try
+                {
+                    if (game == null || !settings.GetHelixSrForGame(game.Id)) continue;
+                    var targetFolder = ResolveTargetFolder(game);
+                    if (string.IsNullOrWhiteSpace(targetFolder) || UpscalerDetector.IsInjectorInternalPath(targetFolder)) continue;
+                    var folder = Path.Combine(targetFolder, "HelixSR");
+                    if (Directory.Exists(folder)) folders.Add(folder);
+                }
+                catch { }
+            }
+            return folders;
+        }
+
         /// <summary>
         /// Pushes the saved HelixSR DLSS model (E / K) into every game that already has HelixSR enabled.
         /// Called when global settings are saved so changing the dropdown actually takes effect.
@@ -2666,6 +2685,10 @@ namespace OptiScalerInjector
         {
             if (string.IsNullOrWhiteSpace(settings.HelixSrFolder) || !Directory.Exists(settings.HelixSrFolder))
                 throw new InvalidOperationException("HelixSR files folder is not configured or does not exist.");
+
+            // Vulkan kernels switched off stay off after an update or rebuild.
+            if (HelixSrVulkan.RememberedOff(settings.HelixSrFolder))
+                HelixSrVulkan.Set(new[] { settings.HelixSrFolder, settings.HelixSrScalerFolder }, false, new List<string>());
 
             var updated = 0;
             var failed = 0;
