@@ -2,29 +2,48 @@
 
 A [Playnite](https://playnite.link) extension that installs [OptiScaler](https://github.com/optiscaler/OptiScaler) into your games and manages it per game.
 
+**Do not use it in online games with anti-cheat.**
+
 ## Features
 
-- Detects DLSS / FSR / XeSS support from the files a game ships, with optional auto-inject after install
-- Per-game proxy DLL name, upscaler, FSR 4 mode, sharpness and hotkeys
-- Downloads and updates OptiScaler (stable and nightly), HelixSR and FSR 4 DLLs
-- Removal restores the original game files from a backup taken at the first injection
-- Works alongside ReShade Manager and DXVK Manager
+- **Inject and remove** from the game menu. Removing restores the original game files from a backup.
+- **Auto-inject** newly installed or added games, with DLSS / FSR / XeSS detection.
+- **Upscaling:** default upscaler, FSR 4 modes and custom DLLs, HelixSR, sharpness and preset ratios.
+- **Frame generation** input and output, including Apex Neural Rendering FG.
+- **Latency and FPS:** FPS limit, V-Sync, low latency and Reflex options.
+- **Per game:** proxy DLL name, a settings panel, hotkeys and ReShade on/off.
+- **Downloads and updates:** OptiScaler stable and nightly, HelixSR and FSR 4 files.
+- **Looks:** Follow Playnite (default), Steam, Steam Dark or Windows 11, with an optional glass effect.
 
-Do not inject into online games with anti-cheat.
+## Install
 
-## Usage
+1. Download the `.pext` file from [Releases](https://github.com/pahan3000/OptiScalerManager/releases/latest).
+2. Drag it onto Playnite and restart Playnite.
 
-1. In the extension settings, set the OptiScaler folder or download a build under **Downloads**.
+The extension checks for new versions itself. Set how often under **Updates** in its settings.
+
+## Use
+
+1. Open the extension settings and download a build under **Downloads**.
 2. Right-click a game > **OptiScaler** > **Inject OptiScaler**.
+3. In the game, press **Insert** for the OptiScaler menu (default key).
 
-`dxgi.dll` is the default proxy name. Some games need `winmm.dll`, `version.dll` or `dbghelp.dll`; set that per game.
+If a game does not load it, change the proxy DLL from `dxgi.dll` to `winmm.dll`, `version.dll` or `dbghelp.dll`.
 
-## Building
+## Build
 
-Needs Windows and the .NET SDK. Run `build-extension.bat`: it builds, packs the extension into `dist\`,
-installs it and restarts Playnite. To only build and pack, run `.\pack.ps1 -NoInstall`.
+Needs Windows and the .NET SDK. Run `build-extension.bat`: it builds into `dist\`, installs and restarts Playnite.
+To build without installing, run `.\pack.ps1 -NoInstall`.
 
-## Third-party
+## Credits
 
-`Tools\7za.exe` is 7-Zip, under its own license (`Tools\7-Zip-License.txt`).
-OptiScaler, HelixSR, FSR and DLSS belong to their authors.
+OptiScaler, HelixSR, FSR and DLSS belong to their authors. 7-Zip is included under its own license (`Tools\7-Zip-License.txt`).
+
+## My other projects
+
+- [Playnite Overlay 3000](https://github.com/pahan3000/PlayniteGameOverlay): in-game overlay for keyboard and controller
+- [ReShade Manager](https://github.com/pahan3000/ReShadeManager): installs and manages ReShade per game
+- [DXVK Manager](https://github.com/pahan3000/Playnite-DXVK-Manager): adds or removes DXVK per game
+- [FPS Limiter 3000](https://github.com/pahan3000/fps-limiter-3000): per-game and global FPS limits
+- [Darker Helium](https://github.com/pahan3000/Darker-Helium): dark desktop theme for Playnite
+- [Morpheus](https://github.com/pahan3000/Morpheus): game launcher for Linux
