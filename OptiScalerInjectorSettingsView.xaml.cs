@@ -1059,13 +1059,13 @@ namespace OptiScalerInjector
                                     DownloadProgressText.Text = "HelixSR setup: " + msg;
                                 }
                             }
-                        }, vulkan: vulkan));
+                        }));
                     }
                     catch { }
                     // No -Rebuild: setup builds whatever is missing and reuses its own build cache
                     // (%LOCALAPPDATA%\HelixSR\build-cache), so a stripped network comes back in seconds
                     // when the earlier build is still cached. -Rebuild would switch that cache off.
-                }, forceRebuild: false)).ConfigureAwait(true);
+                }, forceRebuild: false, vulkan: vulkan)).ConfigureAwait(true);
 
                 if (DownloadProgressPanel != null)
                     DownloadProgressPanel.Visibility = Visibility.Collapsed;
