@@ -607,6 +607,12 @@ namespace OptiScalerInjector
                     plugin.Settings.SetAnrFgForGame(Game.Id, false);
                 }
 
+                if (mode == FgNukems)
+                {
+                    var missing = EnsureNukemsDll(folder);
+                    if (missing != null) return missing;
+                }
+
                 var isOff = mode == FgOff;
                 IniEditor.SetValue(ini, "FrameGen", "Enabled", isOff ? "false" : "true");
                 IniEditor.SetValue(ini, "FrameGen", "FGInput", isOff ? "nofg" : "nvngxfg");
@@ -617,6 +623,43 @@ namespace OptiScalerInjector
                 return null;
             }
             catch (Exception ex) { return "Could not change frame generation: " + ex.Message; }
+        }
+
+        private const string NukemsDll = "dlssg_to_fsr3_amd_is_better.dll";
+
+        /// <summary>
+        /// Puts Nukem's DLL into the game's OptiScaler folder. It is only downloadable by hand (Nexus Mods), so it
+        /// is asked for once and a copy is kept for other games. Returns the problem, or null when the DLL is there.
+        /// </summary>
+        private string EnsureNukemsDll(string folder)
+        {
+            try
+            {
+                var target = OptiScalerLayout.GetGamePayloadFile(folder, NukemsDll);
+                if (System.IO.File.Exists(target)) return null;
+
+                var root = plugin.Settings.OptiScalerFolder;
+                var kept = string.IsNullOrWhiteSpace(root) ? null : System.IO.Path.Combine(root, "Nukems", NukemsDll);
+                var source = kept;
+                if (source == null || !System.IO.File.Exists(source))
+                {
+                    source = plugin.PlayniteApi.Dialogs.SelectFile("Nukem's FSR FG (" + NukemsDll + ")|" + NukemsDll);
+                    if (string.IsNullOrWhiteSpace(source))
+                        return "Nukem's file is missing. Download dlssg-to-fsr3 from nexusmods.com/site/mods/738, unzip it, then choose Nukem's again and pick " + NukemsDll + ".";
+                    if (kept != null)
+                    {
+                        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(kept));
+                        System.IO.File.Copy(source, kept, true);
+                    }
+                }
+
+                System.IO.File.Copy(source, target, false);
+                // So that Remove OptiScaler deletes it again.
+                var relative = target.Substring(folder.TrimEnd('\\', '/').Length + 1);
+                FileInjector.MergeIntoManifest(folder, new List<string> { relative });
+                return null;
+            }
+            catch (Exception ex) { return "Could not add Nukem's file: " + ex.Message; }
         }
 
         private void RefreshFgMode(string folder, string iniPath)
@@ -1616,6 +1659,8 @@ namespace OptiScalerInjector
                 IniEditor.SetValue(iniPath, "FrameGen", "FGNvngxReplacement", SelectedFgNvngx);
                 if (!string.Equals(SelectedFgNvngx, FgApex, System.StringComparison.OrdinalIgnoreCase))
                     plugin.Settings.SetAnrFgForGame(Game.Id, false);
+                if (string.Equals(SelectedFgNvngx, "Nukems", System.StringComparison.OrdinalIgnoreCase))
+                    FgMessage = EnsureNukemsDll(targetFolder) ?? string.Empty;
             }
             catch (Exception ex)
             {

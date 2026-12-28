@@ -52,7 +52,7 @@ namespace OptiScalerInjector.Services
                 case "rx6000":
                     return "Radeon RX 6000: a name with \"RX 6\" and three more digits (RX 6700 XT, RX 6600), including laptops with their own RX 6000 chip (RX 6700M). Exact here gives the picture of AMD's FSR 4.1.2 for RX 6000.";
                 case "igpu-rdna3":
-                    return "Newer graphics built into the processor (Radeon 780M, 760M, 880M, 890M and other RDNA 3 / 3.5 chips), and any other card: Nvidia GeForce (GTX and RTX), Intel Arc, older Radeon. Should run on any card whose driver supports DirectX 12 Shader Model 6.6; it is untested by the author on GeForce and Arc, and testers report a gain mainly with Lossy (Exact gave none on GeForce).";
+                    return "Newer graphics built into the processor (Radeon 780M, 760M, 880M, 890M and other RDNA 3 / 3.5 chips), and any other card: Nvidia GeForce (GTX and RTX), Intel Arc, older Radeon. Should run on any card whose driver supports DirectX 12 Shader Model 6.6; it is untested by the author on GeForce and Arc, and testers report no gain from Exact on GeForce. On GeForce the author says Lite Lossy is usually faster than Lossy.";
                 case "igpu-rdna2":
                     return "Steam Deck and older graphics built into the processor (Radeon 680M, 660M, 610M, the graphics of Ryzen 7000 and 9000 desktop processors).";
                 default:
