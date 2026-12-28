@@ -421,8 +421,11 @@
                         <ComboBox ItemsSource="{Binding OptiScalerVersionOptions}" SelectedItem="{Binding SelectedOptiScalerVersion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MinHeight="34" Margin="0,0,0,12"/>
                         <TextBlock Text="Proxy DLL" Style="{StaticResource FieldLabel}"/>
                         <ComboBox ItemsSource="{Binding ProxyOptions}" SelectedItem="{Binding SelectedProxyOption}" MinHeight="34" Margin="0,0,0,12"/>
-                        <WrapPanel>
-                        </WrapPanel>
+                        <Grid Style="{StaticResource SwitchRowStyle}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Save OptiScaler.log" VerticalAlignment="Center"/>
+                            <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding IsLogOn, Mode=TwoWay}" IsEnabled="{Binding IsLogToggleEnabled, Mode=OneWay}"/>
+                        </Grid>
                     </StackPanel>
                 </Expander>
 

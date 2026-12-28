@@ -1444,8 +1444,42 @@ namespace OptiScalerInjector
             IsFakeNvapiToggleEnabled = state != FakeNvapiState.NotFound;
         }
 
+        // ---- OptiScaler.log on/off (per-game OptiScaler.ini [Log]) ----
+        private string LogIniPath
+        {
+            get
+            {
+                var folder = TargetFolder;
+                var ini = folder == null ? null : System.IO.Path.Combine(folder, "OptiScaler.ini");
+                return ini != null && System.IO.File.Exists(ini) ? ini : null;
+            }
+        }
+
+        public bool IsLogToggleEnabled => LogIniPath != null;
+
+        public bool IsLogOn
+        {
+            get
+            {
+                var ini = LogIniPath;
+                return ini != null && string.Equals(IniEditor.GetValue(ini, "Log", "LogToFile"), "true", StringComparison.OrdinalIgnoreCase);
+            }
+            set
+            {
+                var ini = LogIniPath;
+                if (ini != null)
+                {
+                    try { IniEditor.SetValue(ini, "Log", "LogToFile", value ? "true" : "false"); }
+                    catch { /* file in use: the switch shows the old value again */ }
+                }
+                OnPropertyChanged(nameof(IsLogOn));
+            }
+        }
+
         private void RefreshForceReflexState()
         {
+            OnPropertyChanged(nameof(IsLogOn));
+            OnPropertyChanged(nameof(IsLogToggleEnabled));
             var targetFolder = TargetFolder;
             var state = targetFolder != null ? ForceReflexToggler.GetState(targetFolder) : ForceReflexState.NotFound;
 
