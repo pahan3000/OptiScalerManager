@@ -921,9 +921,10 @@ namespace OptiScalerInjector
             var hasPresetK = HelixSrToggler.HasPresetK(installDir);
             var hasHlx = HlxFsr4Toggler.FindSource(installDir, full: false) != null;
             var hasHlxFull = HlxFsr4Toggler.FindSource(installDir, full: true) != null;
-            var shadersMissing = !hasPresetE || !hasPresetK;
+            var presetKOk = hasPresetK || !OptiScalerInjectorSettings.PresetKWanted;
+            var shadersMissing = !hasPresetE || !presetKOk;
             var fsr4Missing = !hasHlx && !hasHlxFull;
-            var complete = hasPresetE && hasPresetK && (hasHlx || hasHlxFull);
+            var complete = hasPresetE && presetKOk && (hasHlx || hasHlxFull);
 
             string OkMiss(bool ok) => ok ? "OK" : "MISSING";
 
@@ -933,7 +934,7 @@ namespace OptiScalerInjector
                 "",
                 "Shader caches:",
                 "  • Preset E (Model E):  " + OkMiss(hasPresetE) + (hasPresetE ? "" : "  — needs compile"),
-                "  • Preset K:            " + OkMiss(hasPresetK) + (hasPresetK ? "" : "  — needs compile"),
+                "  • Preset K:            " + (presetKOk ? (hasPresetK ? "OK" : "not wanted") : "MISSING  — needs compile"),
                 "",
                 "FSR 4 DLLs:",
                 "  • HLX FSR 4:           " + OkMiss(hasHlx),
@@ -1305,7 +1306,7 @@ namespace OptiScalerInjector
                 string incompleteReason = null;
                 var packageIncomplete = targetIsModernFsrGeneration && !IsHelixSrPackageComplete(installDir, out incompleteReason);
                 var forceRebuild = seriesChanged || packageIncomplete || !HelixSrToggler.HasBuiltNetwork(installDir)
-                    || (targetIsModernFsrGeneration && !HelixSrToggler.HasPresetK(installDir));
+                    || (targetIsModernFsrGeneration && (OptiScalerInjectorSettings.PresetKWanted && !HelixSrToggler.HasPresetK(installDir)));
 
                 if (isNgxGeneration || forceRebuild || (targetIsModernFsrGeneration ? !reusedCachedNetwork : !canReuseNetwork))
                 {
@@ -1709,7 +1710,8 @@ namespace OptiScalerInjector
                 var args = new System.Text.StringBuilder();
                 args.Append("-NoProfile -ExecutionPolicy Bypass -File \"");
                 args.Append(setupPs1);
-                args.Append("\" -Yes -PresetK");
+                args.Append("\" -Yes");
+                if (OptiScalerInjectorSettings.PresetKWanted) args.Append(" -PresetK");
                 if (!string.IsNullOrWhiteSpace(dlssPath) && File.Exists(dlssPath))
                 {
                     args.Append(" -Dlss \"");
@@ -1739,7 +1741,7 @@ namespace OptiScalerInjector
             {
                 var setupArgs = new System.Text.StringBuilder();
                 if (!isNgxGeneration && !isModernFsrGeneration) setupArgs.Append("-SeparateFiles ");
-                if (isModernFsrGeneration) setupArgs.Append("-Yes -PresetK ");
+                if (isModernFsrGeneration) setupArgs.Append(OptiScalerInjectorSettings.PresetKWanted ? "-Yes -PresetK " : "-Yes ");
                 if (!string.IsNullOrWhiteSpace(dlssPath) && File.Exists(dlssPath))
                     setupArgs.Append("-Dlss \"").Append(dlssPath).Append("\" ");
                 if (isModernFsrGeneration && forceRebuild)
@@ -2177,12 +2179,12 @@ namespace OptiScalerInjector
             if (hasNetwork) parts.Add("network built");
             else parts.Add("network missing");
             if (hasPresetK) parts.Add("Preset K present");
-            else parts.Add("Preset K missing");
+            else if (OptiScalerInjectorSettings.PresetKWanted) parts.Add("Preset K missing");
             if (hasHlx) parts.Add("HLX FSR 4 present");
             else parts.Add("HLX FSR 4 missing");
 
             summary = string.Join("; ", parts);
-            return hasNetwork && hasPresetK && hasHlx;
+            return hasNetwork && (hasPresetK || !OptiScalerInjectorSettings.PresetKWanted) && hasHlx;
         }
 
         private static int GetHelixSrGeneration(string tag)
@@ -3170,7 +3172,7 @@ namespace OptiScalerInjector
             HelixSrSwitches.Visibility = show && Settings != null ? Visibility.Visible : Visibility.Collapsed;
             if (!show || Settings == null) return;
 
-            HelixSrPresetKToggle.IsChecked = Settings.HelixSrDlssModel == "K";
+            HelixSrPresetKToggle.IsChecked = Settings.BuildHelixSrPresetK;
             HelixSrVulkan.GetState(HelixSrSourceFolders(), out var on, out var off);
             HelixSrVulkanToggle.IsChecked = on;
             HelixSrVulkanToggle.IsEnabled = on || off;
@@ -3180,16 +3182,8 @@ namespace OptiScalerInjector
         private void HelixSrPresetK_Click(object sender, RoutedEventArgs e)
         {
             if (Settings == null) return;
-            var on = HelixSrPresetKToggle.IsChecked == true;
-            if (on && !HelixSrToggler.HasPresetK(Settings.HelixSrFolder))
-            {
-                HelixSrPresetKToggle.IsChecked = false;
-                ShowPopupMessage("Preset K is not built yet. Press Verify to build it.", "OptiScaler Manager — HelixSR",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
-            }
-            // Applied to the games when the settings are saved.
-            Settings.HelixSrDlssModel = on ? "K" : "E";
+            // Only decides whether setup builds Preset K. The model a game uses is the DLSS model dropdown.
+            Settings.BuildHelixSrPresetK = HelixSrPresetKToggle.IsChecked == true;
         }
 
         private void HelixSrVulkan_Click(object sender, RoutedEventArgs e)
@@ -3943,7 +3937,7 @@ namespace OptiScalerInjector
                         var helixPackageIncomplete = helixIsModernFsrGeneration && !IsHelixSrPackageComplete(helixDir, out helixIncompleteReason);
                         var helixForceRebuild = helixSeriesChanged || helixPackageIncomplete
                             || !HelixSrToggler.HasBuiltNetwork(helixDir)
-                            || (helixIsModernFsrGeneration && !HelixSrToggler.HasPresetK(helixDir));
+                            || (helixIsModernFsrGeneration && (OptiScalerInjectorSettings.PresetKWanted && !HelixSrToggler.HasPresetK(helixDir)));
 
                         if (helixIsNgxGeneration || helixForceRebuild || (helixIsModernFsrGeneration ? !reusedCachedNetwork : !reuse))
                         {

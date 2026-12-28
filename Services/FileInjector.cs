@@ -248,6 +248,18 @@ namespace OptiScalerInjector.Services
             return result;
         }
 
+        /// <summary>Loads ReShade through OptiScaler and lists an added DLL in the manifest, so Remove deletes it.</summary>
+        public static void EnsureReshadeLoaded(string targetFolder)
+        {
+            var added = ReshadeToggler.EnsureLoaded(targetFolder);
+            var manifestPath = Path.Combine(targetFolder, ManifestFileName);
+            if (added == null || !File.Exists(manifestPath)) return;
+            var manifest = Playnite.SDK.Data.Serialization.FromJson<List<string>>(File.ReadAllText(manifestPath)) ?? new List<string>();
+            if (manifest.Contains(added)) return;
+            manifest.Add(added);
+            WriteManifest(targetFolder, manifest);
+        }
+
         private static void SnapshotOriginalProxy(string targetFolder, string proxyName, string proxyPath)
         {
             var backupDir = Path.Combine(targetFolder, BackupFolderName);
@@ -482,6 +494,8 @@ namespace OptiScalerInjector.Services
 
                 // One ReShade build for every game: the one ReShade Manager maintains, not the one in the release.
                 ReshadeToggler.SyncFromReshadeManager(targetFolder);
+                var hostedDll = ReshadeToggler.EnsureLoaded(targetFolder);
+                if (hostedDll != null && !copiedFiles.Contains(hostedDll)) copiedFiles.Add(hostedDll);
 
                 if (enableFakeNvapi && !targetIniExisted)
                 {

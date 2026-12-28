@@ -526,6 +526,15 @@ namespace OptiScalerInjector
             set => SetValue(ref helixSrDlssModel, NormalizeHelixSrDlssModel(value));
         }
 
+        /// <summary>Whether HelixSR setup also builds Preset K. Does not change which model games use.</summary>
+        internal static bool PresetKWanted { get; private set; } = true;
+        private bool buildHelixSrPresetK = true;
+        public bool BuildHelixSrPresetK
+        {
+            get => buildHelixSrPresetK;
+            set { SetValue(ref buildHelixSrPresetK, value); PresetKWanted = value; }
+        }
+
         [DontSerialize]
         public System.Collections.Generic.List<string> HelixSrDlssModelOptions { get; } =
             new System.Collections.Generic.List<string> { "E", "K" };
@@ -1290,6 +1299,7 @@ namespace OptiScalerInjector
                 HelixSrFolder = saved.HelixSrFolder;
                 EnableHelixSrByDefault = saved.EnableHelixSrByDefault;
                 ForceFsr4Int8OverHelixSr = saved.ForceFsr4Int8OverHelixSr;
+                BuildHelixSrPresetK = saved.BuildHelixSrPresetK;
                 HelixSrDlssModel = saved.HelixSrDlssModel ?? "E";
                 HelixSrDlssModelOverrides = saved.HelixSrDlssModelOverrides != null
                     ? new System.Collections.Generic.Dictionary<System.Guid, string>(saved.HelixSrDlssModelOverrides)
@@ -1413,6 +1423,7 @@ namespace OptiScalerInjector
             HelixSrFolder = editingClone.HelixSrFolder;
             EnableHelixSrByDefault = editingClone.EnableHelixSrByDefault;
             ForceFsr4Int8OverHelixSr = editingClone.ForceFsr4Int8OverHelixSr;
+            BuildHelixSrPresetK = editingClone.BuildHelixSrPresetK;
             HelixSrDlssModel = editingClone.HelixSrDlssModel ?? "E";
             HelixSrDlssModelOverrides = editingClone.HelixSrDlssModelOverrides != null
                 ? new System.Collections.Generic.Dictionary<System.Guid, string>(editingClone.HelixSrDlssModelOverrides)

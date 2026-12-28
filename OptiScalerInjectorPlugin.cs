@@ -1450,6 +1450,16 @@ namespace OptiScalerInjector
             return true;
         }
 
+        public override void OnGameStarting(OnGameStartingEventArgs args)
+        {
+            try
+            {
+                var targetFolder = args?.Game == null ? null : ResolveTargetFolder(args.Game);
+                if (targetFolder != null) FileInjector.EnsureReshadeLoaded(targetFolder);
+            }
+            catch (Exception ex) { logger.Warn("OptiScalerInjector: could not set up ReShade before launch: " + ex.Message); }
+        }
+
         internal void ToggleReshadeForGame(Game game, bool showDialogs)
         {
             var targetFolder = ResolveTargetFolder(game);

@@ -315,13 +315,12 @@
                             <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding IsForceFsr4Int8OverHelixSr, Mode=OneWay}" Command="{Binding ToggleForceFsr4Int8OverHelixSrCommand}"/>
                         </Grid>
                         <!-- Model E/K only when HelixSR DLSS is active (mode selected, or HelixSR Scaler Opti channel). -->
-                        <Grid Style="{StaticResource SwitchRowStyle}" Visibility="{Binding ShowHelixSrDlssModel, Converter={StaticResource BoolToVis}}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="Preset K" VerticalAlignment="Center"/>
-                            <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding IsHelixSrPresetK, Mode=TwoWay}"/>
+                        <Grid Margin="0,8,0,0" Visibility="{Binding ShowHelixSrDlssModel, Converter={StaticResource BoolToVis}}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="DLSS model" VerticalAlignment="Center"/>
+                            <ComboBox Grid.Column="1" MinHeight="34" VerticalAlignment="Center"
+                                      ItemsSource="{Binding HelixSrDlssModelOptions}"
+                                      SelectedItem="{Binding HelixSrDlssModel, Mode=TwoWay}"/>
                         </Grid>
                     </StackPanel>
                 </Expander>

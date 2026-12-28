@@ -41,18 +41,48 @@ namespace OptiScalerInjector.Services
                 return ReshadeState.NotFound;
             }
 
-            if (GetReshadeFiles(targetFolder, disabled: false).Any())
-            {
-                return IsLoadFlagOn(targetFolder) ? ReshadeState.Enabled : ReshadeState.Disabled;
-            }
+            var enabled = GetReshadeFiles(targetFolder, disabled: false);
+            var hosted = HasHostedDll(targetFolder);
+            if (hosted && IsLoadFlagOn(targetFolder)) return ReshadeState.Enabled;
 
-            if (GetReshadeFiles(targetFolder, disabled: true).Any())
-            {
-                return ReshadeState.Disabled;
-            }
+            // Switched off with this extension: the DLLs carry the ".disabled" suffix.
+            if (GetReshadeFiles(targetFolder, disabled: true).Any()) return ReshadeState.Disabled;
+
+            // DLL in place but the ini flag is off: EnsureLoaded repairs that.
+            if (hosted) return ReshadeState.Enabled;
+
+            if (enabled.Any()) return IsLoadFlagOn(targetFolder) ? ReshadeState.Enabled : ReshadeState.Disabled;
 
             return ReshadeState.NotFound;
         }
+
+        /// <summary>
+        /// OptiScaler only loads ReShade64.dll (or d3d12-ReShade64.dll) from the game's exe folder, with
+        /// LoadReshade=true. Makes both true unless ReShade was switched off. Returns the DLL it had to add, or null.
+        /// </summary>
+        public static string EnsureLoaded(string targetFolder)
+        {
+            if (string.IsNullOrWhiteSpace(targetFolder) || !File.Exists(IniPath(targetFolder))) return null;
+            if (GetState(targetFolder) != ReshadeState.Enabled) return null;
+
+            string added = null;
+            if (!HasHostedDll(targetFolder))
+            {
+                var source = ReshadeManagerLink.GetDllPath("ReShade64.dll") ??
+                    GetReshadeFiles(targetFolder, disabled: false).FirstOrDefault(f =>
+                        Path.GetFileName(f).Equals("ReShade64.dll", StringComparison.OrdinalIgnoreCase));
+                if (source == null) return null;
+                File.Copy(source, Path.Combine(targetFolder, "ReShade64.dll"), overwrite: false);
+                added = "ReShade64.dll";
+            }
+            if (!string.Equals(IniEditor.GetValue(IniPath(targetFolder), "Plugins", "LoadReshade"), "true", StringComparison.OrdinalIgnoreCase))
+                SetLoadFlag(targetFolder, true);
+            return added;
+        }
+
+        private static bool HasHostedDll(string targetFolder) =>
+            File.Exists(Path.Combine(targetFolder, "ReShade64.dll")) ||
+            File.Exists(Path.Combine(targetFolder, "d3d12-ReShade64.dll"));
 
         /// <summary>
         /// Brings ReShade to the wanted state. Does nothing when it is already there, so it is safe to call after
@@ -92,25 +122,27 @@ namespace OptiScalerInjector.Services
             SyncFromReshadeManager(targetFolder);
 
             var enabledFiles = GetReshadeFiles(targetFolder, disabled: false);
-            if (enabledFiles.Any())
+            if (GetState(targetFolder) == ReshadeState.Enabled)
             {
-                if (IsLoadFlagOn(targetFolder))
-                {
-                    return RenameAll(enabledFiles, addSuffix: true, ReshadeState.Disabled, targetFolder);
-                }
-
-                // The DLL is already in place but OptiScaler was told not to load it: only the ini flag is off.
-                SetLoadFlag(targetFolder, true);
-                result.Success = true;
-                result.NewState = ReshadeState.Enabled;
-                result.Message = "ReShade enabled (OptiScaler.ini LoadReshade=true).";
-                return result;
+                return RenameAll(enabledFiles, addSuffix: true, ReshadeState.Disabled, targetFolder);
             }
 
             var disabledFiles = GetReshadeFiles(targetFolder, disabled: true);
             if (disabledFiles.Any())
             {
-                return RenameAll(disabledFiles, addSuffix: false, ReshadeState.Enabled, targetFolder);
+                var renamed = RenameAll(disabledFiles, addSuffix: false, ReshadeState.Enabled, targetFolder);
+                if (renamed.Success) EnsureLoaded(targetFolder);
+                return renamed;
+            }
+
+            if (enabledFiles.Any())
+            {
+                SetLoadFlag(targetFolder, true);
+                EnsureLoaded(targetFolder);
+                result.Success = true;
+                result.NewState = ReshadeState.Enabled;
+                result.Message = "ReShade enabled (OptiScaler.ini LoadReshade=true).";
+                return result;
             }
 
             // Nothing to flip: install ReShade from the ReShade Manager folder and switch it on.
