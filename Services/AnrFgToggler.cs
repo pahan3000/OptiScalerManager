@@ -244,14 +244,13 @@ namespace OptiScalerInjector.Services
                 }
 
                 var record = Path.Combine(dest, InstallRecord);
-                if (Directory.Exists(dest) && !File.Exists(record))
-                    return Fail(result, dest + " exists and is not ANR FG's; nothing was changed.");
-
+                // A leftover folder without our record (copied by hand or by an earlier inject) is taken over below.
                 Directory.CreateDirectory(dest);
                 if (!File.Exists(record))
                     File.WriteAllText(record, BuildInstallRecord(ini,
                         IniEditor.GetValue(ini, "FrameGen", "FGInput"),
-                        IniEditor.GetValue(ini, "FrameGen", "FGNvngxReplacement"),
+                        string.Equals(IniEditor.GetValue(ini, "FrameGen", "FGNvngxReplacement"), ProviderName, StringComparison.OrdinalIgnoreCase)
+                            ? null : IniEditor.GetValue(ini, "FrameGen", "FGNvngxReplacement"),
                         IniEditor.GetValue(ini, "FrameGen", "DisableHudless")), Encoding.ASCII);
 
                 // nr_fg.ini holds the user's own ANR FG settings (path, max_generated...): never overwrite it.
