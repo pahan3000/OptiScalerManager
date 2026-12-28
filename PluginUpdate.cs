@@ -14,7 +14,7 @@ namespace OptiScalerInjector
     /// <summary>Update checks against this extension's GitHub releases (same behaviour as Playnite Overlay 3000).</summary>
     internal static class PluginUpdate
     {
-        private const string Repo = "pahan3000/OptiScalerInjector";
+        private const string Repo = "pahan3000/OptiScalerManager";
         private const string DisplayName = "OptiScaler Manager";
         private const string ReleaseUrl = "https://github.com/" + Repo + "/releases/latest";
         internal static readonly string[] Modes = { "Start", "Daily", "Weekly", "Monthly", "Never" };

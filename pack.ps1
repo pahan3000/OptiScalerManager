@@ -94,7 +94,7 @@ if (Test-Path $Yaml) {
     }
 }
 $versionSafe = $version -replace '[^\w\.\-]', '_'
-$pextName = "${id}_${versionSafe}.pext"
+$pextName = "optiscaler_manager_${versionSafe}.pext"
 
 # ---------- build ----------
 # WPF XAML is compiled to BAML under obj. ZIP extraction can preserve an old
