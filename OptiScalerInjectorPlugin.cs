@@ -1058,6 +1058,25 @@ namespace OptiScalerInjector
             try { OpenGameSettings(); } catch (Exception ex) { logger.Warn("OptiScalerInjector: Playnite shortcut failed: " + ex.Message); }
         }
 
+        private OptiScalerInjectorSettingsView openSettingsView;
+        private bool showUpdatesOnOpen;
+
+        /// <summary>Click action of the update notifications: global settings with the Updates section open.</summary>
+        private void OpenUpdatesSection()
+        {
+            Application.Current?.Dispatcher?.BeginInvoke(new Action(() =>
+            {
+                if (openGlobalSettingsWindow?.IsVisible == true && openSettingsView != null)
+                {
+                    openSettingsView.ShowUpdates();
+                    openGlobalSettingsWindow.Activate();
+                    return;
+                }
+                showUpdatesOnOpen = true;
+                OpenGlobalSettingsWindow();
+            }));
+        }
+
         public void OpenGlobalSettingsWindow()
         {
             if (openGlobalSettingsWindow != null)
@@ -1090,6 +1109,8 @@ namespace OptiScalerInjector
             window.SetResourceReference(Control.BackgroundProperty, "ReShadeBg");
             window.AllowsTransparency = false;
             var settingsView = new OptiScalerInjectorSettingsView { DataContext = settings };
+            openSettingsView = settingsView;
+            if (showUpdatesOnOpen) { showUpdatesOnOpen = false; settingsView.ShowUpdates(); }
             System.ComponentModel.PropertyChangedEventHandler updateAppearance = (sender, args) =>
             {
                 if (string.IsNullOrEmpty(args.PropertyName) || args.PropertyName == nameof(OptiScalerInjectorSettings.ThemePreset) ||
@@ -2520,7 +2541,7 @@ namespace OptiScalerInjector
         private void NotifyUpdate(string id, string text, bool enabled)
         {
             if (!enabled) return;
-            try { PlayniteApi.Notifications.Add(id, text, NotificationType.Info); }
+            try { PlayniteApi.Notifications.Add(new NotificationMessage(id, text, NotificationType.Info, OpenUpdatesSection)); }
             catch { /* notifications are optional */ }
         }
 

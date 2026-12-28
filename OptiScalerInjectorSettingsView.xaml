@@ -680,6 +680,7 @@
                       <Button x:Name="DownloadInstallButton" Style="{StaticResource PrimaryDownloadButton}" Content="Download &amp; install" Click="Download_Click" Padding="10,4" Margin="0,0,8,0"/>
                       <Button x:Name="InstallDiscordArchiveButton" Content="Install from archive" Click="InstallDiscordArchive_Click" Padding="10,4" Margin="0,0,8,0" Visibility="Collapsed"/>
                       <Button Content="Homepage" Click="OptiScalerGitHub_Click" Padding="10,4"/>
+                      <Button x:Name="HelixSrDesktopCopyButton" Content="Copy from HelixSR Desktop" ToolTip="Use the build HelixSR Desktop already made, without rebuilding" Click="CopyFromHelixSrDesktop_Click" Padding="10,4" Margin="8,0,0,0" Visibility="Collapsed"/>
                     </WrapPanel>
                   </Grid>
                   <TextBlock x:Name="DownloadStatusText" Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource ReShadeStatusText}" TextWrapping="Wrap" Margin="0,7,0,0"/>
@@ -792,7 +793,7 @@
           </StackPanel>
         </Expander>
         <!-- Updates -->
-        <Expander Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
+        <Expander x:Name="UpdatesSection" Style="{StaticResource TreeBranchExpander}" IsExpanded="False">
           <Expander.Header>
             <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource UpdateIconGeometry}"/><TextBlock Text="Updates" FontWeight="Normal" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center"/></StackPanel>
           </Expander.Header>

@@ -18,6 +18,16 @@ namespace OptiScalerInjector
 {
     public partial class OptiScalerInjectorSettingsView : UserControl
     {
+        /// <summary>Opens the Updates section (used when an update notification is clicked).</summary>
+        public void ShowUpdates()
+        {
+            Dispatcher.BeginInvoke(new System.Action(() =>
+            {
+                UpdatesSection.IsExpanded = true;
+                UpdatesSection.BringIntoView();
+            }), System.Windows.Threading.DispatcherPriority.ContextIdle);
+        }
+
         public OptiScalerInjectorSettingsView()
         {
             InitializeComponent();
@@ -3251,6 +3261,8 @@ namespace OptiScalerInjector
             var hasDiscord = Settings?.HasDiscordOptiScalerBuild == true;
             var hasHelixSr = IsHelixSrInstalled();
             RefreshHelixSrSwitches(isHelixSr && hasHelixSr);
+            if (HelixSrDesktopCopyButton != null)
+                HelixSrDesktopCopyButton.Visibility = isHelixSr ? Visibility.Visible : Visibility.Collapsed;
             if (StableBuildInstalledBadge != null) StableBuildInstalledBadge.Visibility = hasStable ? Visibility.Visible : Visibility.Collapsed;
             if (NightlyBuildInstalledBadge != null) NightlyBuildInstalledBadge.Visibility = hasNightly ? Visibility.Visible : Visibility.Collapsed;
             if (DiscordBuildInstalledBadge != null) DiscordBuildInstalledBadge.Visibility = hasDiscord ? Visibility.Visible : Visibility.Collapsed;
