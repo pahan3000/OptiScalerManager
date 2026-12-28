@@ -85,7 +85,6 @@ namespace OptiScalerInjector
             RefreshFsrModelState();
             RefreshFakeNvapiState();
             RefreshForceReflexState();
-            RefreshAnrFgState();
             RefreshHelixSrState();
             RefreshFsr4ShaderOverrideState();
             RefreshFsr4XyzState();
@@ -542,6 +541,117 @@ namespace OptiScalerInjector
         }
 
         // ---- Frame generation (per-game OptiScaler.ini [FrameGen]) ----
+        // One list instead of FG input / output / Nvngx replacement; "Custom" shows those three.
+        private const string FgOff = "Off";
+        private const string FgNukems = "FSR FG (Nukem's)";
+        private const string FgHelix = "HelixSR FG";
+        private const string FgApex = "Apex Neural Rendering FG";
+        private const string FgCustom = "Custom";
+
+        public System.Collections.ObjectModel.ObservableCollection<string> FgModeOptions { get; } =
+            new System.Collections.ObjectModel.ObservableCollection<string>();
+
+        private string selectedFgMode = FgOff;
+        public string SelectedFgMode
+        {
+            get => selectedFgMode;
+            set
+            {
+                if (value == null || value == selectedFgMode || suppressFrameGenApply) return;
+                selectedFgMode = value;
+                OnPropertyChanged(nameof(SelectedFgMode));
+                OnPropertyChanged(nameof(IsFgCustom));
+                FgMessage = string.Empty;
+                if (value == FgCustom) return;
+                // Refresh after the ComboBox has finished changing its selection.
+                var problem = ApplyFgMode(value);
+                System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    RefreshFrameGenState();
+                    FgMessage = problem ?? (value == FgOff ? string.Empty : "Turn on DLSS Frame Generation in the game.");
+                }));
+            }
+        }
+
+        public bool IsFgCustom => selectedFgMode == FgCustom;
+
+        private string fgMessage = string.Empty;
+        public string FgMessage
+        {
+            get => fgMessage;
+            private set => SetValue(ref fgMessage, value);
+        }
+
+        /// <summary>Writes the choice to the game. Returns the problem, or null when it worked.</summary>
+        private string ApplyFgMode(string mode)
+        {
+            try
+            {
+                var folder = plugin.ResolveTargetFolder(Game);
+                var ini = folder == null ? null : System.IO.Path.Combine(folder, "OptiScaler.ini");
+                if (ini == null || !System.IO.File.Exists(ini)) return "Inject OptiScaler first.";
+
+                if (mode == FgApex)
+                {
+                    var on = plugin.SetAnrFgForGame(Game, folder, true);
+                    if (!on.Success) return on.Message;
+                }
+                else
+                {
+                    if (AnrFgToggler.GetState(folder) == AnrFgState.Enabled)
+                    {
+                        var off = plugin.SetAnrFgForGame(Game, folder, false);
+                        if (!off.Success) return off.Message;
+                    }
+                    // Keeps a later re-inject from putting Apex back.
+                    plugin.Settings.SetAnrFgForGame(Game.Id, false);
+                }
+
+                var isOff = mode == FgOff;
+                IniEditor.SetValue(ini, "FrameGen", "Enabled", isOff ? "false" : "true");
+                IniEditor.SetValue(ini, "FrameGen", "FGInput", isOff ? "nofg" : "nvngxfg");
+                IniEditor.SetValue(ini, "FrameGen", "FGOutput", isOff ? "nofg" : "auto");
+                if (mode != FgApex)
+                    IniEditor.SetValue(ini, "FrameGen", "FGNvngxReplacement",
+                        isOff ? "None" : mode == FgHelix ? "HelixSR-FG" : "Nukems");
+                return null;
+            }
+            catch (Exception ex) { return "Could not change frame generation: " + ex.Message; }
+        }
+
+        private void RefreshFgMode(string folder, string iniPath)
+        {
+            var mode = FgOff;
+            var wanted = new List<string> { FgOff, FgNukems };
+            if (iniPath != null)
+            {
+                var payload = OptiScalerLayout.GetGamePayloadFolder(folder);
+                var hasHelix = payload != null && System.IO.File.Exists(
+                    System.IO.Path.Combine(payload, "custom", "HelixSR-FG", "dlssg", "nvngx_dlssg.dll"));
+
+                var input = selectedFgInput.ToLowerInvariant();
+                var replacement = selectedFgNvngx;
+                if (input == "nvngxfg" && string.Equals(replacement, FgApex, StringComparison.OrdinalIgnoreCase)) mode = FgApex;
+                else if (input == "nvngxfg" && string.Equals(replacement, "HelixSR-FG", StringComparison.OrdinalIgnoreCase)) mode = FgHelix;
+                else if (input == "nvngxfg" && string.Equals(replacement, "Nukems", StringComparison.OrdinalIgnoreCase)) mode = FgNukems;
+                else if ((input == "nofg" || input == "auto") && !isFrameGenEnabled) mode = FgOff;
+                else mode = FgCustom;
+
+                if (hasHelix || mode == FgHelix) wanted.Add(FgHelix);
+                if (plugin.Settings.IsAnrFgInstalled || mode == FgApex) wanted.Add(FgApex);
+            }
+            wanted.Add(FgCustom);
+
+            if (!FgModeOptions.SequenceEqual(wanted))
+            {
+                FgModeOptions.Clear();
+                foreach (var option in wanted) FgModeOptions.Add(option);
+            }
+            selectedFgMode = mode;
+            OnPropertyChanged(nameof(SelectedFgMode));
+            OnPropertyChanged(nameof(IsFgCustom));
+        }
+
         public List<string> FgInputOptions { get; }
         public List<string> FgOutputOptions { get; }
         public List<string> FgNvngxOptions { get; }
@@ -793,35 +903,6 @@ namespace OptiScalerInjector
         public ICommand ToggleFsr4Int8Command { get; }
         public ICommand ToggleFakeNvapiCommand { get; }
         public ICommand ToggleForceReflexCommand { get; }
-        public ICommand ToggleAnrFgCommand { get; }
-
-        private string anrFgStateText = string.Empty;
-        public string AnrFgStateText
-        {
-            get => anrFgStateText;
-            private set => SetValue(ref anrFgStateText, value);
-        }
-
-        private bool isAnrFgOn;
-        public bool IsAnrFgOn
-        {
-            get => isAnrFgOn;
-            private set => SetValue(ref isAnrFgOn, value);
-        }
-
-        private bool isAnrFgToggleEnabled;
-        public bool IsAnrFgToggleEnabled
-        {
-            get => isAnrFgToggleEnabled;
-            private set => SetValue(ref isAnrFgToggleEnabled, value);
-        }
-
-        private string anrFgMessage = string.Empty;
-        public string AnrFgMessage
-        {
-            get => anrFgMessage;
-            private set => SetValue(ref anrFgMessage, value);
-        }
         public ICommand ToggleHelixSrCommand { get; }
         public ICommand ToggleFsr4ShaderOverrideCommand { get; }
         public ICommand ToggleFsr4XyzCommand { get; }
@@ -1001,17 +1082,6 @@ namespace OptiScalerInjector
                 RefreshForceReflexState();
             });
 
-            ToggleAnrFgCommand = new RelayCommand(() =>
-            {
-                var folder = plugin.ResolveTargetFolder(Game);
-                if (folder == null) return;
-                var enable = AnrFgToggler.GetState(folder) != AnrFgState.Enabled;
-                var r = plugin.SetAnrFgForGame(Game, folder, enable);
-                RefreshAnrFgState();
-                RefreshFrameGenState(); // the toggle rewrote FGInput / FGNvngxReplacement; keep the combos in step
-                if (!r.Success) AnrFgMessage = r.Message;
-            });
-
             ToggleFsr4XyzCommand = new RelayCommand(() =>
             {
                 var enable = !IsFsr4XyzOn;
@@ -1071,7 +1141,6 @@ namespace OptiScalerInjector
             RefreshFsrModelState();
             RefreshFakeNvapiState();
             RefreshForceReflexState();
-            RefreshAnrFgState();
             RefreshHelixSrState();
             RefreshFsr4ShaderOverrideState();
             RefreshFsr4XyzState();
@@ -1375,30 +1444,6 @@ namespace OptiScalerInjector
             IsFakeNvapiToggleEnabled = state != FakeNvapiState.NotFound;
         }
 
-        private void RefreshAnrFgState()
-        {
-            var folder = plugin.ResolveTargetFolder(Game);
-            var state = folder != null ? AnrFgToggler.GetState(folder) : AnrFgState.NotFound;
-            AnrFgMessage = string.Empty;
-            switch (state)
-            {
-                case AnrFgState.Enabled:
-                    var v = AnrFgToggler.ReadGameVersion(folder);
-                    AnrFgStateText = "ANR FG: on" + (string.IsNullOrEmpty(v) ? string.Empty : " (" + AnrFgToggler.VersionFromTag(v) + ")");
-                    break;
-                case AnrFgState.Disabled:
-                    AnrFgStateText = "ANR FG: off";
-                    break;
-                default:
-                    AnrFgStateText = "ANR FG: OptiScaler not injected";
-                    break;
-            }
-            IsAnrFgOn = state == AnrFgState.Enabled;
-            // Turning it on needs the download; turning it off must always be possible.
-            IsAnrFgToggleEnabled = state == AnrFgState.Enabled ||
-                                   (state == AnrFgState.Disabled && plugin.Settings.IsAnrFgInstalled);
-        }
-
         private void RefreshForceReflexState()
         {
             var targetFolder = TargetFolder;
@@ -1484,6 +1529,7 @@ namespace OptiScalerInjector
                     OnPropertyChanged(nameof(SelectedFgInput));
                     OnPropertyChanged(nameof(SelectedFgOutput));
                     OnPropertyChanged(nameof(SelectedFgNvngx));
+                    RefreshFgMode(null, null);
                     return;
                 }
 
@@ -1499,6 +1545,7 @@ namespace OptiScalerInjector
                 OnPropertyChanged(nameof(SelectedFgInput));
                 OnPropertyChanged(nameof(SelectedFgOutput));
                 OnPropertyChanged(nameof(SelectedFgNvngx));
+                RefreshFgMode(targetFolder, iniPath);
             }
             finally
             {
@@ -1528,20 +1575,17 @@ namespace OptiScalerInjector
 
             try
             {
-                IniEditor.SetValue(iniPath, "FrameGen", "Enabled", IsFrameGenEnabled ? "true" : "false");
-                if (!string.IsNullOrWhiteSpace(SelectedFgInput) &&
-                    !string.Equals(SelectedFgInput, "auto", System.StringComparison.OrdinalIgnoreCase))
-                    IniEditor.SetValue(iniPath, "FrameGen", "FGInput", SelectedFgInput);
-                if (!string.IsNullOrWhiteSpace(SelectedFgOutput) &&
-                    !string.Equals(SelectedFgOutput, "auto", System.StringComparison.OrdinalIgnoreCase))
-                    IniEditor.SetValue(iniPath, "FrameGen", "FGOutput", SelectedFgOutput);
-                if (!string.IsNullOrWhiteSpace(SelectedFgNvngx) &&
-                    !string.Equals(SelectedFgNvngx, "auto", System.StringComparison.OrdinalIgnoreCase))
-                    IniEditor.SetValue(iniPath, "FrameGen", "FGNvngxReplacement", SelectedFgNvngx);
+                isFrameGenEnabled = !string.Equals(SelectedFgInput, "nofg", System.StringComparison.OrdinalIgnoreCase);
+                IniEditor.SetValue(iniPath, "FrameGen", "Enabled", isFrameGenEnabled ? "true" : "false");
+                IniEditor.SetValue(iniPath, "FrameGen", "FGInput", SelectedFgInput);
+                IniEditor.SetValue(iniPath, "FrameGen", "FGOutput", SelectedFgOutput);
+                IniEditor.SetValue(iniPath, "FrameGen", "FGNvngxReplacement", SelectedFgNvngx);
+                if (!string.Equals(SelectedFgNvngx, FgApex, System.StringComparison.OrdinalIgnoreCase))
+                    plugin.Settings.SetAnrFgForGame(Game.Id, false);
             }
-            catch
+            catch (Exception ex)
             {
-                // ignore write errors in UI
+                FgMessage = "Could not change frame generation: " + ex.Message;
             }
         }
 

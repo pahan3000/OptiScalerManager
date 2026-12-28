@@ -333,27 +333,16 @@
                         <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource LayersIconGeometry}"/><TextBlock Text="Frame generation" Style="{StaticResource SectionHeader}" VerticalAlignment="Center"/></StackPanel>
                     </Expander.Header>
                     <StackPanel>
-                        <Grid Style="{StaticResource SwitchRowStyle}">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="Enable FG" VerticalAlignment="Center"/>
-                            <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding IsFrameGenEnabled, Mode=TwoWay}" IsEnabled="{Binding IsFrameGenToggleEnabled}"/>
-                        </Grid>
-                        <TextBlock Text="FG input" Style="{StaticResource FieldLabel}" Margin="0,8,0,5"/>
-                        <ComboBox ItemsSource="{Binding FgInputOptions}" SelectedItem="{Binding SelectedFgInput}" IsEnabled="{Binding IsFrameGenToggleEnabled}" MinHeight="34" Margin="0,0,0,9"/>
-                        <TextBlock Text="FG output" Style="{StaticResource FieldLabel}"/>
-                        <ComboBox ItemsSource="{Binding FgOutputOptions}" SelectedItem="{Binding SelectedFgOutput}" IsEnabled="{Binding IsFrameGenToggleEnabled}" MinHeight="34" Margin="0,0,0,9"/>
-                        <TextBlock Text="Nvngx replacement" Style="{StaticResource FieldLabel}"/>
-                        <ComboBox ItemsSource="{Binding FgNvngxOptions}" SelectedItem="{Binding SelectedFgNvngx}" IsEnabled="{Binding IsFrameGenToggleEnabled}" MinHeight="34"/>
-                        <TextBlock Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Margin="0,10,0,0"
-                                   Text="Writes OptiScaler.ini [FrameGen] for this game. Inject OptiScaler first if the controls are disabled."/>
-                        <Grid Style="{StaticResource SwitchRowStyle}" Margin="0,12,0,0">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="{Binding AnrFgStateText}" VerticalAlignment="Center"/>
-                            <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding IsAnrFgOn, Mode=OneWay}" Command="{Binding ToggleAnrFgCommand}" IsEnabled="{Binding IsAnrFgToggleEnabled}"/>
-                        </Grid>
-                        <TextBlock Style="{StaticResource ReShadeStatusText}" TextWrapping="Wrap" Margin="0,6,0,0" Text="{Binding AnrFgMessage}"/>
-                        <TextBlock Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Margin="0,6,0,0"
-                                   Text="Apex Neural Rendering FG (beta) as this game's frame generation. Download it in Settings &gt; Downloads &gt; ANR FG; needs an OptiScaler Nightly build. Close the game before switching."/>
+                        <ComboBox ItemsSource="{Binding FgModeOptions}" SelectedItem="{Binding SelectedFgMode}" IsEnabled="{Binding IsFrameGenToggleEnabled}" MinHeight="34"/>
+                        <StackPanel Visibility="{Binding IsFgCustom, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="FG input" Style="{StaticResource FieldLabel}" Margin="0,8,0,5"/>
+                            <ComboBox ItemsSource="{Binding FgInputOptions}" SelectedItem="{Binding SelectedFgInput}" MinHeight="34"/>
+                            <TextBlock Text="FG output" Style="{StaticResource FieldLabel}" Margin="0,8,0,5"/>
+                            <ComboBox ItemsSource="{Binding FgOutputOptions}" SelectedItem="{Binding SelectedFgOutput}" MinHeight="34"/>
+                            <TextBlock Text="Nvngx replacement" Style="{StaticResource FieldLabel}" Margin="0,8,0,5"/>
+                            <ComboBox ItemsSource="{Binding FgNvngxOptions}" SelectedItem="{Binding SelectedFgNvngx}" MinHeight="34"/>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource ReShadeStatusText}" TextWrapping="Wrap" Margin="0,8,0,0" Text="{Binding FgMessage}"/>
                     </StackPanel>
                 </Expander>
 
