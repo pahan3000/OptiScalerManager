@@ -101,6 +101,7 @@ namespace OptiScalerInjector
             PlayniteApi.Database.Games.ItemUpdated += Games_ItemUpdated;
             try { InputManager.Current.PreProcessInput += OnPreProcessInput; } catch (Exception ex) { logger.Warn("OptiScalerInjector: shortcut registration failed: " + ex.Message); }
             logger.Info("OptiScalerInjector: auto-inject database hooks registered.");
+            InjectInstalledGames();
 
             if (settings.AutoUpdateOnLaunch && settings.PendingAutomaticGameUpdates.Count > 0)
                 Application.Current?.Dispatcher?.BeginInvoke(new Action(() => FlushPendingAutomaticGameUpdates()));
@@ -266,6 +267,30 @@ namespace OptiScalerInjector
             }
             catch { }
             base.OnApplicationStopped(args);
+        }
+
+        /// <summary>
+        /// Injects games that were already installed. Runs one game at a time on the UI thread, with a pause
+        /// between games. TryAutoInject skips removed, already injected and unsupported games.
+        /// </summary>
+        private void InjectInstalledGames()
+        {
+            Application.Current?.Dispatcher?.BeginInvoke(new Action(async () =>
+            {
+                try
+                {
+                    await Task.Delay(10000);
+                    foreach (var game in PlayniteApi.Database.Games.ToList())
+                    {
+                        if (!settings.AutoInjectOnInstall) return;
+                        if (settings.IsAutoInjectOptedOut(game.Id) || !IsPcGame(game) || !IsGameInstalledOnDisk(game)) continue;
+                        try { TryAutoInject(game); }
+                        catch (Exception ex) { logger.Warn(ex, "OptiScalerInjector: auto-inject failed for " + game.Name); }
+                        await Task.Delay(200);
+                    }
+                }
+                catch (Exception ex) { logger.Warn(ex, "OptiScalerInjector: injecting installed games failed"); }
+            }), System.Windows.Threading.DispatcherPriority.Background);
         }
 
         private void Games_ItemCollectionChanged(object sender, ItemCollectionChangedEventArgs<Game> e)
@@ -2377,6 +2402,12 @@ namespace OptiScalerInjector
             // Never silently create a second installation or migrate/delete old files.
             var installRoot = !string.IsNullOrWhiteSpace(game.InstallDirectory) && Directory.Exists(game.InstallDirectory)
                 ? game.InstallDirectory : targetFolder;
+            var skipReason = OnlineGameGuard.SkipReason(game, targetFolder);
+            if (skipReason != null)
+            {
+                logger.Info($"OptiScalerInjector: auto-inject skipped for '{game.Name}' — {skipReason}.");
+                return;
+            }
             if (UpscalerDetector.HasExistingInjectionInTree(installRoot))
             {
                 logger.Info($"OptiScalerInjector: auto-inject skipped for '{game.Name}' — existing injection or incomplete scan.");

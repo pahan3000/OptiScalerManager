@@ -353,7 +353,6 @@
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                <Path Grid.RowSpan="2" Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource FolderIconGeometry}"/>
                 <StackPanel Grid.Column="1" Grid.ColumnSpan="2">
                   <TextBlock Text="OptiScaler folder"/>
                   <TextBlock Style="{StaticResource ReShadeMutedText}" Margin="0,3,0,6" TextWrapping="Wrap" Text="Managed builds install into the extension data folder."/>
@@ -366,7 +365,7 @@
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                <DockPanel VerticalAlignment="Center"><Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource PuzzleIconGeometry}"/><TextBlock Text="Build selection" VerticalAlignment="Center">
+                <DockPanel VerticalAlignment="Center"><TextBlock Text="Build selection" VerticalAlignment="Center">
                   <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
                     <Setter Property="Margin" Value="0,0,16,0"/>
 
@@ -389,9 +388,9 @@
             <Border Style="{StaticResource SteamSettingsRow}">
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <DockPanel Margin="0,0,16,0"><Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource GearIconGeometry}"/><StackPanel>
+                <DockPanel Margin="0,0,16,0"><StackPanel>
                   <TextBlock Text="Auto-inject after install"/>
-                  <TextBlock Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Margin="0,3,0,0" Text="Inject library installs and newly added games automatically."/>
+                  <TextBlock Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Margin="0,3,0,0" Text="Inject all installed games and newly added ones automatically."/>
                   </StackPanel>
                 </DockPanel>
                 <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding AutoInjectOnInstall, Mode=TwoWay}" VerticalAlignment="Center"/>
@@ -400,7 +399,7 @@
             <Border Style="{StaticResource SteamSettingsRow}">
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <DockPanel Margin="0,0,16,0"><Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource ShieldIconGeometry}"/><StackPanel>
+                <DockPanel Margin="0,0,16,0"><StackPanel>
                   <TextBlock Text="Use ReShade Manager's ReShade build" TextWrapping="Wrap"/>
                   <TextBlock Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Margin="0,3,0,0" Text="Use the ReShade DLL from the ReShade Manager extension instead of the one inside OptiScaler."/>
                   </StackPanel>
@@ -412,7 +411,7 @@
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                <DockPanel VerticalAlignment="Center"><Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource FileIconGeometry}"/><TextBlock Text="Default proxy DLL" VerticalAlignment="Center">
+                <DockPanel VerticalAlignment="Center"><TextBlock Text="Default proxy DLL" VerticalAlignment="Center">
                   <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
                     <Setter Property="Margin" Value="0,0,16,0"/>
 
@@ -801,13 +800,13 @@
             <local:PluginUpdatePanel/>
             <Border Style="{StaticResource SteamSettingsRow}">
               <WrapPanel>
-                <Button Click="CheckForUpdates_Click" Padding="12,7"><StackPanel Orientation="Horizontal"><Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource SearchIconGeometry}"/><TextBlock Text="Check for updates" VerticalAlignment="Center"/></StackPanel></Button>
+                <Button Click="CheckForUpdates_Click" Padding="12,7"><StackPanel Orientation="Horizontal"><TextBlock Text="Check for updates" VerticalAlignment="Center"/></StackPanel></Button>
               </WrapPanel>
             </Border>
             <Border Style="{StaticResource SteamSettingsRow}">
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0"><Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource UpdateIconGeometry}"/><StackPanel><TextBlock Text="Automatic updates"/><TextBlock Style="{StaticResource ReShadeMutedText}" Text="Choose when to check, or check and install updates on launch." Visibility="{DynamicResource Windows11Only}"/></StackPanel></StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0"><StackPanel><TextBlock Text="Automatic updates"/><TextBlock Style="{StaticResource ReShadeMutedText}" Text="Choose when to check, or check and install updates on launch." Visibility="{DynamicResource Windows11Only}"/></StackPanel></StackPanel>
                 <ComboBox Grid.Column="1" Width="230" VerticalAlignment="Center"
                           ItemsSource="{Binding AvailableAutomaticUpdateBehaviors}" SelectedItem="{Binding AutomaticUpdateBehavior, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
               </Grid>

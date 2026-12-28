@@ -227,8 +227,6 @@
                             Style="{StaticResource MenuActionPrimaryButton}"
                             Height="44" Padding="16,0" HorizontalAlignment="Stretch">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <Path Data="M 0,0 L 10,6 L 0,12 Z" Fill="{DynamicResource UiPrimaryText}"
-                                  Width="10" Height="12" Stretch="Fill" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <TextBlock Text="Inject OptiScaler" Foreground="{DynamicResource UiPrimaryText}"
                                        FontWeight="SemiBold" VerticalAlignment="Center"/>
                         </StackPanel>
@@ -238,9 +236,6 @@
                             Style="{StaticResource MenuActionRemoveButton}"
                             Height="44" Padding="16,0" HorizontalAlignment="Stretch">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <Path Data="M 2,4 L 14,4 M 5,2 L 11,2 M 4,5 L 5,14 L 11,14 L 12,5 M 7,7 L 7,12 M 9,7 L 9,12"
-                                  Stroke="{DynamicResource ReShadeText}" StrokeThickness="1.5" Width="14" Height="14"
-                                  Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <TextBlock Text="Remove OptiScaler" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -266,7 +261,6 @@
                         Visibility="{DynamicResource Windows11Only}">
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource FolderIconGeometry}" VerticalAlignment="Top" Margin="0,9,14,0"/>
                         <StackPanel Grid.Column="1">
                             <Border Background="{DynamicResource ReShadeControlBg}" BorderBrush="{DynamicResource ReShadeBorder}"
                                     BorderThickness="1" CornerRadius="5" MinHeight="36" ToolTip="{Binding TargetFolderDisplay}">
@@ -275,10 +269,10 @@
                             </Border>
                             <WrapPanel Margin="0,6,0,0">
                                 <Button Style="{StaticResource MenuButton}" Command="{Binding ChooseGameFolderCommand}" MinHeight="36" Padding="12,0" Margin="0,0,6,0">
-                                    <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource FolderIconGeometry}"/><TextBlock Text="Choose folder..." VerticalAlignment="Center"/></StackPanel>
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="Choose folder..." VerticalAlignment="Center"/></StackPanel>
                                 </Button>
                                 <Button Style="{StaticResource MenuButton}" Command="{Binding OpenTargetFolderCommand}" MinHeight="36" Padding="12,0" ToolTip="Open the injection folder in File Explorer.">
-                                    <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource FolderIconGeometry}"/><TextBlock Text="Open folder" VerticalAlignment="Center"/></StackPanel>
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="Open folder" VerticalAlignment="Center"/></StackPanel>
                                 </Button>
                             </WrapPanel>
                         </StackPanel>
@@ -436,8 +430,6 @@
                     <Button Grid.Column="0" Style="{StaticResource MenuButton}" Click="GlobalSettings_Click" MinHeight="37" Padding="14,0"
                             ToolTip="Open OptiScaler Manager global settings">
                         <StackPanel Orientation="Horizontal">
-                            <Path Width="17" Height="17" Stretch="Uniform" Fill="#FFDCE3ED" VerticalAlignment="Center" Margin="0,0,8,0"
-                                  Data="M19.14,12.94 C19.18,12.63 19.2,12.32 19.2,12 C19.2,11.68 19.18,11.37 19.13,11.06 L21.16,9.48 C21.34,9.34 21.39,9.07 21.27,8.85 L19.35,5.53 C19.23,5.31 18.98,5.23 18.75,5.31 L16.36,6.27 C15.86,5.89 15.32,5.57 14.72,5.32 L14.36,2.78 C14.32,2.33 14.11,2.16 13.86,2.16 L10.14,2.16 C9.89,2.16 9.68,2.33 9.64,2.58 L9.28,5.32 C8.68,5.57 8.14,5.89 7.64,6.27 L5.25,5.31 C5.02,5.23 4.77,5.31 4.65,5.53 L2.73,8.85 C2.61,9.07 2.66,9.34 2.84,9.48 L4.87,11.06 C4.82,11.37 4.8,11.68 4.8,12 C4.8,12.32 4.82,12.63 4.87,12.94 L2.84,14.52 C2.66,14.66 2.61,14.93 2.73,15.15 L4.65,18.47 C4.77,18.69 5.02,18.77 5.25,18.69 L7.64,17.73 C8.14,18.11 8.68,18.43 9.28,18.68 L9.64,21.42 C9.68,21.67 9.89,21.84 10.14,21.84 L13.86,21.84 C14.11,21.84 14.32,21.67 14.36,21.42 L14.72,18.68 C15.32,18.43 15.86,18.11 16.36,17.73 L18.75,18.69 C18.98,18.77 19.23,18.69 19.35,18.47 L21.27,15.15 C21.39,14.93 21.34,14.66 21.16,14.52 Z M12,15.5 A3.5,3.5 0 1 1 12,8.5 A3.5,3.5 0 1 1 12,15.5 Z"/>
                             <TextBlock Text="Global settings" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -449,7 +441,7 @@
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <Button Style="{StaticResource MenuButton}" Click="GlobalSettings_Click"
                                 HorizontalAlignment="Left" HorizontalContentAlignment="Center" Padding="14,5" MinHeight="38" Margin="0,0,8,0" ToolTip="Open OptiScaler Manager global settings">
-                            <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource GearIconGeometry}"/><TextBlock Text="Global settings" VerticalAlignment="Center"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="Global settings" VerticalAlignment="Center"/></StackPanel>
                         </Button>
                         <Button Grid.Column="1" Style="{StaticResource MenuButton}" Content="Close" Command="{Binding CloseCommand}" MinWidth="96" MinHeight="38" Padding="14,0"/>
                     </Grid>
