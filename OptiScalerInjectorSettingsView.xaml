@@ -399,17 +399,6 @@
             <Border Style="{StaticResource SteamSettingsRow}">
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <DockPanel Margin="0,0,16,0"><StackPanel>
-                  <TextBlock Text="Use ReShade Manager's ReShade build" TextWrapping="Wrap"/>
-                  <TextBlock Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Margin="0,3,0,0" Text="Use the ReShade DLL from the ReShade Manager extension instead of the one inside OptiScaler."/>
-                  </StackPanel>
-                </DockPanel>
-                <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding UseReshadeManagerBuild, Mode=TwoWay}" VerticalAlignment="Center"/>
-              </Grid>
-            </Border>
-            <Border Style="{StaticResource SteamSettingsRow}">
-              <Grid>
-                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <DockPanel VerticalAlignment="Center"><TextBlock Text="Default proxy DLL" VerticalAlignment="Center">
                   <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">

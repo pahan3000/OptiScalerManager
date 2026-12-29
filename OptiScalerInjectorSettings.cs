@@ -50,7 +50,7 @@ namespace OptiScalerInjector
         private string latencyForceVsync = "auto";
         private string latencySyncInterval = "auto";
         private bool enableFakeNvapi = false;
-        private bool forceDisableReflex = true;
+        private bool forceDisableReflex = false;
         private bool enableReshadeByDefault = true;
         private bool forceFsr41ByDefault = false;
         private bool forceFsr4Int8ByDefault = false;
@@ -159,7 +159,7 @@ namespace OptiScalerInjector
             get => useReshadeManagerBuild;
             set
             {
-                SetValue(ref useReshadeManagerBuild, value);
+                SetValue(ref useReshadeManagerBuild, true); // no UI: always on
                 ReshadeManagerLink.Enabled = useReshadeManagerBuild;
             }
         }
@@ -323,7 +323,7 @@ namespace OptiScalerInjector
         public bool ForceDisableReflex
         {
             get => forceDisableReflex;
-            set => SetValue(ref forceDisableReflex, value);
+            set => SetValue(ref forceDisableReflex, false); // no global UI: Reflex follows the game (auto)
         }
 
         public bool EnableReshadeByDefault
@@ -1171,10 +1171,25 @@ namespace OptiScalerInjector
         };
 
         [DontSerialize]
-        public List<string> AvailableFgNvngxReplacements { get; } = new List<string>
+        public List<string> AvailableFgNvngxReplacements
         {
-            "auto", "None", "Nukems", "Arturs", "FFX", "Combo", "HelixSR", "HelixSR-FG", "Apex Neural Rendering FG"
-        };
+            get
+            {
+                var all = new[] { "auto", "None", "Nukems", "Arturs", "FFX", "Combo", "HelixSR", "HelixSR-FG", AnrFgToggler.ProviderName };
+                // Keep the current pick listed so a saved choice never disappears.
+                return all.Where(o => string.Equals(o, FgNvngxReplacement, StringComparison.OrdinalIgnoreCase) || IsFgProviderAvailable(o)).ToList();
+            }
+        }
+
+        private bool IsFgProviderAvailable(string provider)
+        {
+            if (provider == "Nukems")
+                return !string.IsNullOrWhiteSpace(OptiScalerFolder) &&
+                       File.Exists(Path.Combine(OptiScalerFolder, "Nukems", "dlssg_to_fsr3_amd_is_better.dll"));
+            if (provider == "HelixSR" || provider == "HelixSR-FG") return IsHelixSrAnyInstalled;
+            if (provider == AnrFgToggler.ProviderName) return IsAnrFgInstalled;
+            return true;
+        }
 
         [DontSerialize]
         public List<string> AvailableShortcutKeys { get; } = new List<string>
