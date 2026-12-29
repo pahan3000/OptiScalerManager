@@ -21,6 +21,6 @@ jobs:
           .\pack.ps1 -NoInstall
           $pext = Get-ChildItem dist\*.pext | Select-Object -First 1
           if (-not $pext) { throw "No .pext was built." }
-          gh release create $version $pext.FullName --title "OptiScaler Manager $version" --notes "Release $version" --target $env:GITHUB_SHA
+          gh release create $version $pext.FullName --title "OptiScaler Manager $version" --notes-file CHANGELOG.md --target $env:GITHUB_SHA
           if ($LASTEXITCODE -ne 0) { throw "gh release create failed." }
           exit 0

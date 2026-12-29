@@ -1,0 +1,21 @@
+# Changelog
+
+## 1.0.1
+
+### New
+- One simple frame generation list per game, with "Custom" for the detailed settings
+- Nukem's FSR frame generation support
+- DLSS model choice for HelixSR: Model E (default) or Preset K (sharper)
+- HelixSR Vulkan kernels, and copying an existing HelixSR Desktop build
+- Inject all installed and newly added games automatically
+- Option to save OptiScaler.log
+
+### Changed
+- ReShade Manager's ReShade build is always used
+- Only installed providers are shown for Nukems, HelixSR and Apex in Nvngx replacement
+- NVIDIA Reflex follows the game's own setting
+
+### Fixed
+- ReShade loading with OptiScaler
+- Apex frame generation folder handling
+- Build errors
