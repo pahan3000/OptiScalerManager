@@ -845,28 +845,34 @@ namespace OptiScalerInjector.Services
         /// </summary>
         public static bool FolderLooksInjected(string folder)
         {
+            return InjectionEvidence(folder) != null;
+        }
+
+        /// <summary>The file that makes a folder count as injected, or null when there is none.</summary>
+        public static string InjectionEvidence(string folder)
+        {
             if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
-                return false;
+                return null;
             try
             {
-                if (File.Exists(Path.Combine(folder, ManifestFileName))) return true;
-                if (File.Exists(Path.Combine(folder, OptiScalerIniFileName))) return true;
-                if (File.Exists(Path.Combine(folder, BackupFolderName, BackupIndexFileName))) return true;
-                // v10 payload layout: supporting DLLs live under OptiScaler\ (proxy is renamed at root).
+                if (File.Exists(Path.Combine(folder, ManifestFileName))) return ManifestFileName;
+                if (File.Exists(Path.Combine(folder, OptiScalerIniFileName))) return OptiScalerIniFileName;
+                if (File.Exists(Path.Combine(folder, BackupFolderName, BackupIndexFileName)))
+                    return Path.Combine(BackupFolderName, BackupIndexFileName);
+                // v10 payload layout: supporting DLLs live under OptiScaler\\ (proxy is renamed at root).
                 var payload = Path.Combine(folder, "OptiScaler");
-                if (Directory.Exists(payload) &&
-                    (File.Exists(Path.Combine(payload, "amd_fidelityfx_upscaler_dx12.dll")) ||
-                     File.Exists(Path.Combine(payload, "amd_fidelityfx_loader_dx12.dll")) ||
-                     File.Exists(Path.Combine(payload, "libxess.dll"))))
-                    return true;
-                foreach (var proxy in new[] { "dxgi.dll", "winmm.dll", "version.dll", "wininet.dll", "winhttp.dll", "dbghelp.dll", "d3d12.dll", "d3d11.dll" })
+                foreach (var name in new[] { "amd_fidelityfx_upscaler_dx12.dll", "amd_fidelityfx_loader_dx12.dll", "libxess.dll" })
+                {
+                    if (File.Exists(Path.Combine(payload, name))) return Path.Combine("OptiScaler", name);
+                }
+                foreach (var proxy in ProxyNames.Concat(new[] { "d3d11.dll" }))
                 {
                     var p = Path.Combine(folder, proxy);
-                    if (File.Exists(p) && DllIdentity.IsOptiScaler(p)) return true;
+                    if (File.Exists(p) && DllIdentity.IsOptiScaler(p)) return proxy;
                 }
             }
             catch { }
-            return false;
+            return null;
         }
 
         /// <summary>
@@ -1077,7 +1083,7 @@ namespace OptiScalerInjector.Services
                 {
                     files.Add(proxyDllName);
                     files.Add(OptiScalerIniFileName);
-                    foreach (var proxy in ProxyNames)
+                    foreach (var proxy in ProxyNames.Concat(new[] { "d3d11.dll" }))
                     {
                         var p = Path.Combine(targetFolder, proxy);
                         if (File.Exists(p) && DllIdentity.IsOptiScaler(p) && !files.Contains(proxy))
@@ -1155,6 +1161,7 @@ namespace OptiScalerInjector.Services
                 // Put back the game's own files from the snapshot.
                 var restored = 0;
                 var restoreFailed = false;
+                var keptForDxvk = false;
                 if (File.Exists(backupIndexPath))
                 {
                     List<string> backedUp;
@@ -1173,7 +1180,7 @@ namespace OptiScalerInjector.Services
                             var dest = Path.Combine(targetFolder, rel);
                             if (File.Exists(dest) && DllIdentity.IsDxvkModule(dest))
                             {
-                                restoreFailed = true;
+                                keptForDxvk = true;
                                 result.Warnings.Add($"Kept DXVK's '{rel}'; the original backup was retained instead of overwriting DXVK.");
                                 continue;
                             }
@@ -1188,7 +1195,22 @@ namespace OptiScalerInjector.Services
                         }
                     }
                 }
-                if (!restoreFailed)
+                if (!restoreFailed && keptForDxvk)
+                {
+                    // Keep the originals, but drop the index so the game no longer counts as injected.
+                    try
+                    {
+                        var kept = Path.Combine(backupDir, "index.kept.json");
+                        File.Delete(kept);
+                        File.Move(backupIndexPath, kept);
+                    }
+                    catch (Exception ex)
+                    {
+                        pending.Add(BackupFolderName);
+                        result.Warnings.Add("The original-file backup index could not be renamed: " + ex.Message);
+                    }
+                }
+                else if (!restoreFailed)
                 {
                     try
                     {

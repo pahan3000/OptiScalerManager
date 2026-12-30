@@ -3331,6 +3331,14 @@ namespace OptiScalerInjector
                 return;
             }
 
+            var leftover = FileInjector.InjectionEvidence(FileInjector.FindInjectedFolder(targetFolder, game?.InstallDirectory));
+            if (leftover != null)
+            {
+                ShowPopupErrorMessage(result.Message + "\n\nStill detected because of this file: " + leftover + "\nFolder: " +
+                    FileInjector.FindInjectedFolder(targetFolder, game?.InstallDirectory), "OptiScaler Manager");
+                return;
+            }
+
             if (result.Success)
             {
                 ShowPopupMessage(result.Message, "OptiScaler Manager");
