@@ -3313,6 +3313,9 @@ namespace OptiScalerInjector
             }
 
             var trackedProxy = FileInjector.FindTrackedProxy(targetFolder);
+            // Saved before deleting: even a removal that only partly works must not be undone by auto-inject.
+            if (game != null)
+                settings.SetAutoInjectOptOut(game.Id, true);
             var result = FileInjector.Remove(targetFolder, trackedProxy ?? ResolveProxyDllName(game));
 
             // User explicitly removed — do not auto-inject this game again until they
@@ -3320,7 +3323,6 @@ namespace OptiScalerInjector
             // put OptiScaler back). Drop the folder cache so the next inject re-detects.
             if (result.Success && game != null)
             {
-                settings.SetAutoInjectOptOut(game.Id, true);
                 targetFolderCache.TryRemove(game.Id, out _);
             }
 

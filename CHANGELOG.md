@@ -3,6 +3,7 @@
 ## 1.0.1
 
 ### New
+- Fixed: games you removed OptiScaler from are no longer injected again after restarting Playnite
 - DittoSR upscaler: download it under FSR DLLs, then pick it per game
 - One simple frame generation list per game, with "Custom" for the detailed settings
 - Nukem's FSR frame generation support

@@ -1366,6 +1366,8 @@ namespace OptiScalerInjector
                 Fsr4ModeOverrides = saved.Fsr4ModeOverrides ?? new Dictionary<Guid, string>();
                 Fsr4NativeModelOverrides = saved.Fsr4NativeModelOverrides ?? new Dictionary<Guid, string>();
                 OptiScalerChannelOverrides = saved.OptiScalerChannelOverrides ?? new Dictionary<Guid, string>();
+                // Games the user removed OptiScaler from must stay removed after a Playnite restart.
+                AutoInjectOptOut = saved.AutoInjectOptOut;
             }
 
             // Default managed root is the extension data folder (same idea as ReShade / DXVK Manager).
