@@ -297,7 +297,7 @@
                         </Grid>
                         <Grid Margin="0,6,0,6">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="FSR 4 INT8 mode" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="0" Text="Upscaler addon" VerticalAlignment="Center"/>
                             <ComboBox Grid.Column="1"
                                       ItemsSource="{Binding Fsr4ModeOptions}"
                                       SelectedItem="{Binding SelectedFsr4Mode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
@@ -311,7 +311,7 @@
                         </Grid>
                         <Grid Style="{StaticResource SwitchRowStyle}" Visibility="{Binding ShowForceFsr4Int8OverHelixSr, Converter={StaticResource BoolToVis}}">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="Force FSR 4 INT8 over HelixSR" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="0" Text="Force the upscaler addon" VerticalAlignment="Center"/>
                             <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding IsForceFsr4Int8OverHelixSr, Mode=OneWay}" Command="{Binding ToggleForceFsr4Int8OverHelixSrCommand}"/>
                         </Grid>
                         <!-- Model E/K only when HelixSR DLSS is active (mode selected, or HelixSR Scaler Opti channel). -->

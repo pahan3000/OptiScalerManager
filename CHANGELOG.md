@@ -3,6 +3,7 @@
 ## 1.0.1
 
 ### New
+- DittoSR upscaler: download it under FSR DLLs, then pick it per game
 - One simple frame generation list per game, with "Custom" for the detailed settings
 - Nukem's FSR frame generation support
 - DLSS model choice for HelixSR: Model E (default) or Preset K (sharper)

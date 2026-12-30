@@ -1224,6 +1224,8 @@ namespace OptiScalerInjector
             // HLX FSR 4 swaps the game's upscaler DLL, so put the stock one back before anything else is applied.
             if (HlxFsr4Toggler.GetState(targetFolder)) plugin.SetHlxFsr4ForGame(Game, false, showDialogs: false);
 
+            if (DittoSrToggler.GetState(targetFolder)) plugin.SetDittoSrForGame(Game, false, showDialogs: false);
+
             var model = Fsr4Int8Toggler.GetModelState(targetFolder);
             if (model == Fsr4ModelState.Fsr41Forced) plugin.SetFsr41ForGame(Game, false);
             else if (model == Fsr4ModelState.Fsr41LossyForced) plugin.SetFsr41LossyForGame(Game, false);
@@ -1278,6 +1280,11 @@ namespace OptiScalerInjector
                     plugin.SetHlxFsr4ForGame(Game, true, showDialogs: true,
                         full: string.Equals(mode, HlxFsr4Toggler.ModeFull, StringComparison.OrdinalIgnoreCase));
                     break;
+                case DittoSrToggler.Mode:
+                    if (!IsHelixSrOptiChannel() && HelixSrToggler.IsScalerMode(targetFolder))
+                        plugin.ToggleHelixSrForGame(Game, false, showDialogs: false);
+                    plugin.SetDittoSrForGame(Game, true, showDialogs: true);
+                    break;
                 case HelixSrDlssMode:
                     // HelixSR DLSS add-on on stable/nightly/discord (not the HelixSR Scaler Opti channel).
                     plugin.ToggleHelixSrForGame(Game, true, showDialogs: true);
@@ -1314,6 +1321,7 @@ namespace OptiScalerInjector
                 if (!IsHelixSrOptiChannel() &&
                     (HelixSrToggler.IsScalerMode(targetFolder) || plugin.Settings.GetHelixSrForGame(Game.Id)) &&
                     !HlxFsr4Toggler.GetState(targetFolder) &&
+                    !DittoSrToggler.GetState(targetFolder) &&
                     Fsr4Int8Toggler.GetModelState(targetFolder) == Fsr4ModelState.None &&
                     !Fsr4XyzToggler.GetState(targetFolder) &&
                     !Fsr4ShaderOverrideToggler.GetState(targetFolder))
@@ -1326,6 +1334,8 @@ namespace OptiScalerInjector
                     detected = Fsr4ShaderOverrideToggler.ModeForVariant(Fsr4ShaderOverrideToggler.GetVariant(targetFolder));
                 else if (Fsr412Toggler.ModeForModel(Fsr412Toggler.GetModel(targetFolder)) != null)
                     detected = Fsr412Toggler.ModeForModel(Fsr412Toggler.GetModel(targetFolder));
+                else if (DittoSrToggler.GetState(targetFolder))
+                    detected = DittoSrToggler.Mode;
                 else if (HlxFsr4Toggler.GetState(targetFolder))
                     detected = HlxFsr4Toggler.GetActiveMode(targetFolder) ?? HlxFsr4Toggler.Mode;
                 else

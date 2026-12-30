@@ -486,7 +486,7 @@
               </Grid>
             </Border>
             <Separator Margin="0,12,0,10" Visibility="{DynamicResource Windows11Only}"/>
-            <TextBlock Text="FSR 4" FontWeight="Normal" Margin="0,0,0,4"/>
+            <TextBlock Text="Upscaler addon" FontWeight="Normal" Margin="0,0,0,4"/>
             <Border Style="{StaticResource SteamSettingsRow}">
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -515,8 +515,8 @@
               </Grid.ColumnDefinitions>
               <Border Grid.ColumnSpan="2" Background="{DynamicResource UiCard}" CornerRadius="4" IsHitTestVisible="False"/>
               <StackPanel Grid.Column="0" Margin="16,8,16,8">
-                <TextBlock Text="Force FSR 4 INT8 over HelixSR" VerticalAlignment="Center"/>
-                <TextBlock Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Text="On HelixSR Scaler games, use the INT8 FSR 4 DLL instead. Per-game settings can override this."/>
+                <TextBlock Text="Force the upscaler addon" VerticalAlignment="Center"/>
+                <TextBlock Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Text="On HelixSR Scaler games, use the selected upscaler addon (FSR DLL or DittoSR) instead of HelixSR. Can also be set per game."/>
               </StackPanel>
               <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding ForceFsr4Int8OverHelixSr, Mode=TwoWay}" Margin="0,0,16,0" VerticalAlignment="Center"/>
             </Grid>
@@ -651,7 +651,7 @@
           <StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
               <RadioButton x:Name="TabOptiScaler" Style="{StaticResource PillTab}" GroupName="DownloadTabs" Content="OptiScaler" IsChecked="True"/>
-              <RadioButton x:Name="TabFsr4Int8" Style="{StaticResource PillTab}" GroupName="DownloadTabs" Content="FSR 4 INT8"/>
+              <RadioButton x:Name="TabFsr4Int8" Style="{StaticResource PillTab}" GroupName="DownloadTabs" Content="FSR DLLs"/>
               <RadioButton x:Name="TabAnrFg" Style="{StaticResource PillTab}" GroupName="DownloadTabs" Content="ANR FG"/>
             </StackPanel>
 
@@ -765,6 +765,23 @@
                     </StackPanel>
                   </Grid>
                   <TextBlock x:Name="HlxFsr4StatusText" Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource ReShadeStatusText}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource DownloadCard}">
+                <Grid>
+                  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                  <StackPanel Grid.Row="0">
+                    <WrapPanel Margin="0,0,0,2">
+                      <TextBlock Style="{StaticResource DownloadCardTitle}" Text="DittoSR"/>
+                      <Border x:Name="DittoSrInstalledBadge" Style="{StaticResource BadgeGreen}" Visibility="Collapsed"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="✓ DITTOSR INSTALLED"/></Border>
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource DownloadCardDesc}" TextWrapping="Wrap" Text="Lightweight upscaler for low-end and handheld PCs. Pick it per game in the Upscaler addon list. Do not use it in online games."/>
+                  </StackPanel>
+                  <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                    <Button x:Name="DittoSrInstallButton" Style="{StaticResource PrimaryDownloadButton}" Content="Download" Click="DittoSrDownload_Click" Padding="10,4" Margin="0,0,8,0"/>
+                    <Button Content="Homepage" Click="DittoSrGitHub_Click" Padding="10,4"/>
+                  </StackPanel>
+                  <TextBlock x:Name="DittoSrStatusText" Grid.Row="2" Style="{StaticResource ReShadeStatusText}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                 </Grid>
               </Border>
             </StackPanel>

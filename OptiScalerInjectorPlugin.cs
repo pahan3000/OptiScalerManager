@@ -1598,6 +1598,23 @@ namespace OptiScalerInjector
             }
         }
 
+        internal string SetDittoSrForGame(Game game, bool enabled, bool showDialogs)
+        {
+            var targetFolder = ResolveTargetFolder(game);
+            if (targetFolder == null) return null;
+            try
+            {
+                DittoSrToggler.SetEnabled(settings.DittoSrFolder, targetFolder, enabled);
+                return null;
+            }
+            catch (Exception ex)
+            {
+                logger.Warn($"OptiScalerInjector: DittoSR could not be {(enabled ? "applied to" : "removed from")} '{game?.Name}': {ex.Message}");
+                if (showDialogs) ShowPopupErrorMessage(game.Name + ": " + ex.Message, "OptiScaler Manager — DittoSR");
+                return ex.Message;
+            }
+        }
+
         internal void SetCustomFsr4ForGame(Game game, string modeName, bool enabled)
         {
             var entry = settings.FindCustomFsr4Dll(modeName);
@@ -2339,6 +2356,7 @@ namespace OptiScalerInjector
                     else if (string.Equals(mode, "FSR 4.1.1b", StringComparison.OrdinalIgnoreCase)) ToggleFsr4XyzForGame(game, true, showDialogs: false);
                     else if (Fsr4ShaderOverrideToggler.VariantForMode(mode) != null) ToggleFsr4ShaderOverrideForGame(game, true, showDialogs: false, variant: Fsr4ShaderOverrideToggler.VariantForMode(mode));
                     else if (Fsr412Toggler.ModelForMode(mode) != null) fsr412Problem = SetFsr412ForGame(game, Fsr412Toggler.ModelForMode(mode), true, showDialogs: false);
+                    else if (mode == DittoSrToggler.Mode) fsr412Problem = SetDittoSrForGame(game, true, showDialogs: false);
                     else if (HlxFsr4Toggler.IsMode(mode)) fsr412Problem = SetHlxFsr4ForGame(game, true, showDialogs: false, full: HlxFsr4Toggler.IsFullMode(mode));
                     else if (settings.FindCustomFsr4Dll(mode) != null) SetCustomFsr4ForGame(game, mode, true);
                 }
@@ -2388,6 +2406,7 @@ namespace OptiScalerInjector
             else if (string.Equals(mode, "FSR 4.1.1b", StringComparison.OrdinalIgnoreCase)) ToggleFsr4XyzForGame(game, true, showDialogs: false);
             else if (Fsr4ShaderOverrideToggler.VariantForMode(mode) != null) ToggleFsr4ShaderOverrideForGame(game, true, showDialogs: false, variant: Fsr4ShaderOverrideToggler.VariantForMode(mode));
             else if (Fsr412Toggler.ModelForMode(mode) != null) SetFsr412ForGame(game, Fsr412Toggler.ModelForMode(mode), true, showDialogs: false);
+            else if (mode == DittoSrToggler.Mode) SetDittoSrForGame(game, true, showDialogs: false);
             else if (HlxFsr4Toggler.IsMode(mode)) SetHlxFsr4ForGame(game, true, showDialogs: false, full: HlxFsr4Toggler.IsFullMode(mode));
             else if (settings.FindCustomFsr4Dll(mode) != null) SetCustomFsr4ForGame(game, mode, true);
         }
@@ -2652,6 +2671,9 @@ namespace OptiScalerInjector
                 case Fsr412Toggler.ModeLite:
                     SetFsr412ForGame(game, Fsr412Toggler.ModelLite, true, showDialogs: false);
                     break;
+                case DittoSrToggler.Mode:
+                    SetDittoSrForGame(game, true, showDialogs: false);
+                    break;
                 case HlxFsr4Toggler.Mode:
                     SetHlxFsr4ForGame(game, true, showDialogs: false, full: false);
                     break;
@@ -2816,6 +2838,8 @@ namespace OptiScalerInjector
                             ToggleFsr4ShaderOverrideForGame(game, true, showDialogs: false, variant: Fsr4ShaderOverrideToggler.VariantForMode(savedFsrMode));
                         else if (Fsr412Toggler.ModelForMode(savedFsrMode) != null)
                             SetFsr412ForGame(game, Fsr412Toggler.ModelForMode(savedFsrMode), true, showDialogs: false);
+                        else if (savedFsrMode == DittoSrToggler.Mode)
+                            SetDittoSrForGame(game, true, showDialogs: false);
                         else if (HlxFsr4Toggler.IsMode(savedFsrMode))
                             SetHlxFsr4ForGame(game, true, showDialogs: false, full: HlxFsr4Toggler.IsFullMode(savedFsrMode));
                     }
@@ -2942,6 +2966,7 @@ namespace OptiScalerInjector
                 var fsr4ShaderOverrideEnabled = Fsr4ShaderOverrideToggler.GetState(targetFolder);
                 var fsr412Model = Fsr412Toggler.GetModel(targetFolder);
                 var hlxFsr4Active = HlxFsr4Toggler.GetState(targetFolder);
+                var dittoSrActive = DittoSrToggler.GetState(targetFolder);
                 var fsr4ShaderOverrideVariant = Fsr4ShaderOverrideToggler.GetVariant(targetFolder);
 
                 try
@@ -2975,6 +3000,10 @@ namespace OptiScalerInjector
                     if (fsr412Model != null)
                     {
                         SetFsr412ForGame(game, fsr412Model, true, showDialogs: false);
+                    }
+                    else if (dittoSrActive)
+                    {
+                        SetDittoSrForGame(game, true, showDialogs: false);
                     }
                     else if (hlxFsr4Active)
                     {

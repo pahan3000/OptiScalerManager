@@ -988,6 +988,9 @@ namespace OptiScalerInjector
 
 
         [DontSerialize]
+        public string DittoSrFolder => string.IsNullOrWhiteSpace(OptiScalerFolder) ? string.Empty : Path.Combine(OptiScalerFolder, "DittoSR");
+
+        [DontSerialize]
         public List<string> AvailableFsr4Modes
         {
             get
@@ -1003,7 +1006,8 @@ namespace OptiScalerInjector
                     Fsr412Toggler.ModeRdna2,
                     Fsr412Toggler.ModeLite,
                     HlxFsr4Toggler.Mode,
-                    HlxFsr4Toggler.ModeFull
+                    HlxFsr4Toggler.ModeFull,
+                    DittoSrToggler.Mode
                 }.Where(IsFsr4ModeInstalled).ToList();
 
                 foreach (var entry in CustomFsr4Dlls ?? new List<CustomFsr4DllEntry>())
@@ -1045,6 +1049,7 @@ namespace OptiScalerInjector
                 }
 
                 if (Fsr412Toggler.ModelForMode(mode) != null) return Fsr412Toggler.HasDriverFiles(Fsr412Folder);
+                if (mode == DittoSrToggler.Mode) return DittoSrToggler.IsInstalled(DittoSrFolder);
                 if (HlxFsr4Toggler.IsMode(mode))
                 {
                     var full = HlxFsr4Toggler.IsFullMode(mode);
@@ -1901,7 +1906,7 @@ namespace OptiScalerInjector
 
 
             var seenCustomNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var reservedFsrNames = new HashSet<string>(new[] { "Off", Fsr4Int8Toggler.ModeNative, "FSR 4.1", "Lossy FSR 4.1", Fsr4ShaderOverrideToggler.ModeExact, Fsr4ShaderOverrideToggler.ModeLossy, Fsr4ShaderOverrideToggler.ModeLiteExact, Fsr4ShaderOverrideToggler.ModeLiteLossy, Fsr4ShaderOverrideToggler.ModeLossy2, Fsr412Toggler.ModeRdna2, Fsr412Toggler.ModeLite, HlxFsr4Toggler.Mode, HlxFsr4Toggler.ModeFull }, StringComparer.OrdinalIgnoreCase);
+            var reservedFsrNames = new HashSet<string>(new[] { "Off", Fsr4Int8Toggler.ModeNative, "FSR 4.1", "Lossy FSR 4.1", Fsr4ShaderOverrideToggler.ModeExact, Fsr4ShaderOverrideToggler.ModeLossy, Fsr4ShaderOverrideToggler.ModeLiteExact, Fsr4ShaderOverrideToggler.ModeLiteLossy, Fsr4ShaderOverrideToggler.ModeLossy2, Fsr412Toggler.ModeRdna2, Fsr412Toggler.ModeLite, HlxFsr4Toggler.Mode, HlxFsr4Toggler.ModeFull, DittoSrToggler.Mode }, StringComparer.OrdinalIgnoreCase);
             foreach (var entry in CustomFsr4Dlls ?? new List<CustomFsr4DllEntry>())
             {
                 var name = (entry?.Name ?? string.Empty).Trim();

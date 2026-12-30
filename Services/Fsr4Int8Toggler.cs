@@ -97,7 +97,8 @@ namespace OptiScalerInjector.Services
 
             // FSR 4.1.2 INT8 (RDNA2 / Lite) routes through the same upscaler names as 4.0.2d, but is its own
             // mode (see Fsr412Toggler). Don't report it as 4.0.2d.
-            if (Fsr412Toggler.GetModel(targetFolder) != null || HlxFsr4Toggler.GetState(targetFolder))
+            if (Fsr412Toggler.GetModel(targetFolder) != null || HlxFsr4Toggler.GetState(targetFolder)
+                || DittoSrToggler.GetState(targetFolder))
             {
                 return Fsr4ModelState.None;
             }

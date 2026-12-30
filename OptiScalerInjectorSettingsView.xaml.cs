@@ -3275,6 +3275,7 @@ namespace OptiScalerInjector
                     string.Equals(defaultChannel, "discord", StringComparison.OrdinalIgnoreCase)
                         ? Visibility.Visible
                         : Visibility.Collapsed;
+            RefreshDittoSrUi();
             RefreshHlxFsr4Ui();
             RefreshAnrFgUi();
         }
