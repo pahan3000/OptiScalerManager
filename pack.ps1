@@ -303,7 +303,8 @@ Write-Host "Installed and verified (version $version)." -ForegroundColor Green
 
 if ($playniteExe) {
     Write-Host "Starting Playnite..." -ForegroundColor Cyan
-    Start-Process -FilePath $playniteExe
+    # Explorer starts it with normal rights, even when this script runs as administrator.
+    Start-Process -FilePath explorer.exe -ArgumentList "`"$playniteExe`""
 }
 else {
     Write-Host "Playnite was not running. Start it to load the new build." -ForegroundColor Yellow
