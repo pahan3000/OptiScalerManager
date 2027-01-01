@@ -462,7 +462,7 @@ namespace OptiScalerInjector.Services
             if (enabled && HelixSrToggler.ShouldKeepHelixDlss(iniPath))
             {
                 // HelixSR Scaler with "Force FSR 4 INT8 over HelixSR" off: keep HelixSR's DLSS path.
-                dx11 = dx12 = vulkan = "dlss";
+                dx11 = dx12 = vulkan = HelixSrToggler.HelixUpscalerValue(iniPath);
             }
             IniEditor.SetValue(iniPath, UpscalersSection, Dx11Key, enabled ? dx11 : AutoValue);
             IniEditor.SetValue(iniPath, UpscalersSection, Dx12Key, enabled ? dx12 : AutoValue);
@@ -519,9 +519,9 @@ namespace OptiScalerInjector.Services
             IniEditor.SetValue(iniPath, Fsr4Section, Fsr4Key, Int8KeyIsNumeric(iniPath) ? NativeModelNumber(model) : "true");
             if (IniEditor.GetValue(iniPath, Fsr4Section, ForceModelKey) != null)
                 IniEditor.SetValue(iniPath, Fsr4Section, ForceModelKey, AutoValue);
-            IniEditor.SetValue(iniPath, UpscalersSection, Dx11Key, keepDlss ? "dlss" : (ffx ? "ffx_12" : Dx11Fsr4Value));
-            IniEditor.SetValue(iniPath, UpscalersSection, Dx12Key, keepDlss ? "dlss" : (ffx ? "ffx" : Dx12Fsr4Value));
-            IniEditor.SetValue(iniPath, UpscalersSection, VulkanKey, keepDlss ? "dlss" : (ffx ? "ffx" : Dx12Fsr4Value));
+            IniEditor.SetValue(iniPath, UpscalersSection, Dx11Key, keepDlss ? HelixSrToggler.HelixUpscalerValue(iniPath) : (ffx ? "ffx_12" : Dx11Fsr4Value));
+            IniEditor.SetValue(iniPath, UpscalersSection, Dx12Key, keepDlss ? HelixSrToggler.HelixUpscalerValue(iniPath) : (ffx ? "ffx" : Dx12Fsr4Value));
+            IniEditor.SetValue(iniPath, UpscalersSection, VulkanKey, keepDlss ? HelixSrToggler.HelixUpscalerValue(iniPath) : (ffx ? "ffx" : Dx12Fsr4Value));
         }
 
         /// <summary>Applies / removes the "FSR 4" mode for a game folder, restoring the stock FidelityFX DLLs when enabling.</summary>

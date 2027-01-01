@@ -45,7 +45,29 @@ namespace OptiScalerInjector.Services
             var payload = OptiScalerLayout.GetGamePayloadFolder(targetFolder);
             var dx12 = File.Exists(Path.Combine(payload, LoaderName)) ? LoaderName : DllName;
 
-            if (enabled)
+            if (enabled && CustomProvider.IsSupported(targetFolder))
+            {
+                // Undo the old file swap first, then install where the nightly looks.
+                Restore(Path.Combine(payload, LoaderName), targetFolder);
+                Restore(Path.Combine(payload, DllName), targetFolder);
+                Restore(Path.Combine(payload, VkName), targetFolder);
+                var name = CustomProvider.DittoName;
+                var dll = Path.Combine(sourceFolder, DllName);
+                var vkDll = Path.Combine(sourceFolder, VkName);
+                var shipped = Path.Combine(sourceFolder, SettingsName);
+                CustomProvider.Put(targetFolder, name, "ffx", dll, DllName);
+                CustomProvider.Put(targetFolder, name, "ffx_vk", File.Exists(vkDll) ? vkDll : dll, VkName);
+                // The same DLL under NGX's name serves DirectX 11 games.
+                CustomProvider.Put(targetFolder, name, "dlss", dll, "nvngx.dll");
+                if (File.Exists(shipped))
+                    foreach (var kind in new[] { "ffx", "ffx_vk", "dlss" })
+                        CustomProvider.Put(targetFolder, name, kind, shipped, SettingsName, overwrite: false);
+
+                Fsr4Int8Toggler.Apply(ini, false);
+                CustomProvider.Select(ini, name);
+                IniEditor.SetValue(ini, Section, Key, "true");
+            }
+            else if (enabled)
             {
                 var added = new List<string>();
                 Put(Path.Combine(sourceFolder, DllName), Path.Combine(payload, dx12), targetFolder, added);
@@ -73,6 +95,7 @@ namespace OptiScalerInjector.Services
                 Restore(Path.Combine(payload, VkName), targetFolder);
                 IniEditor.SetValue(ini, Section, Key, "false");
                 Fsr4Int8Toggler.Apply(ini, false);
+                CustomProvider.Remove(targetFolder, CustomProvider.DittoName, ini);
             }
         }
 

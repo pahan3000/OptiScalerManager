@@ -2,6 +2,8 @@
 
 ## 1.0.1
 
+- DittoSR and HelixSR now show up and load on OptiScaler nightly
+
 ### New
 - Fixed: games you removed OptiScaler from are no longer injected again after restarting Playnite
 - DittoSR upscaler: download it under FSR DLLs, then pick it per game

@@ -504,6 +504,9 @@ namespace OptiScalerInjector.Services
             catch { }
 
             File.Copy(built, Path.Combine(destFolder, ScalerDllName), true);
+            var builtIni = Path.Combine(Path.GetDirectoryName(built), "helixsr.ini");
+            var gameIni = Path.Combine(destFolder, "helixsr.ini");
+            if (File.Exists(builtIni) && !File.Exists(gameIni)) File.Copy(builtIni, gameIni);
             var sourceVersionMarker = Path.Combine(helixSrFolder, VersionMarkerFileName);
             if (File.Exists(sourceVersionMarker)) File.Copy(sourceVersionMarker, Path.Combine(destFolder, VersionMarkerFileName), true);
 
@@ -537,7 +540,7 @@ namespace OptiScalerInjector.Services
             // Stable / Nightly / Discord do not look for HelixSR\helixsr.dll themselves: hand it over as the DLSS library.
             // The HelixSR Scaler build is recognised by its [HelixSR] section and left alone. Every path that enables HelixSR
             // (toggle, injection, update) goes through here, so Stable works from all of them.
-            if (!IsHelixSrScalerBuildIni(iniPath))
+            if (!IsHelixSrScalerBuild(targetFolder, iniPath))
                 ApplyStockOptiScalerHosting(targetFolder, iniPath);
         }
 
@@ -552,6 +555,20 @@ namespace OptiScalerInjector.Services
         /// [Libraries] NvngxDlssPath points at HelixSR\\helixsr.dll and the DLSS upscaler stays selected. The HelixSR Scaler build
         /// does this by itself and must not be touched.
         /// </summary>
+        private static bool IsHelixSrScalerBuild(string targetFolder, string iniPath)
+        {
+            if (CustomProvider.IsHelixScalerBinary(targetFolder)) return true;
+            // A nightly can inherit [HelixSR] keys from an older Scaler ini, so its DLL decides first.
+            return !CustomProvider.IsSupported(targetFolder) && IsHelixSrScalerBuildIni(iniPath);
+        }
+
+        /// <summary>The value that selects HelixSR: its custom folder name on builds that use one, else dlss.</summary>
+        public static string HelixUpscalerValue(string iniPath)
+        {
+            var dir = Path.GetDirectoryName(iniPath);
+            return CustomProvider.Exists(dir, CustomProvider.HelixName) ? CustomProvider.HelixName : "dlss";
+        }
+
         public static void ApplyStockOptiScalerHosting(string targetFolder, string iniPath)
         {
             if (string.IsNullOrWhiteSpace(targetFolder) || !File.Exists(iniPath)) return;
@@ -560,7 +577,21 @@ namespace OptiScalerInjector.Services
             // Stock builds do not read [HelixSR] DlssModel: Preset K means pointing them at K's own DLL.
             var kDll = Path.Combine(targetFolder, "HelixSR", "k", ScalerDllName);
             var wantsK = string.Equals(IniEditor.GetValue(iniPath, InjectorSection, DlssModelKey), "K", StringComparison.OrdinalIgnoreCase);
-            IniEditor.SetValue(iniPath, "Libraries", "NvngxDlssPath", wantsK && File.Exists(kDll) ? kDll : dll);
+            var chosen = wantsK && File.Exists(kDll) ? kDll : dll;
+            if (CustomProvider.IsSupported(targetFolder))
+            {
+                // Nightly: HelixSR is a complete NGX runtime, so it goes in as a custom DLSS upscaler.
+                CustomProvider.Put(targetFolder, CustomProvider.HelixName, "dlss", chosen, ScalerDllName);
+                var settings = Path.Combine(Path.GetDirectoryName(chosen), "helixsr.ini");
+                if (File.Exists(settings))
+                    CustomProvider.Put(targetFolder, CustomProvider.HelixName, "dlss", settings, "helixsr.ini");
+                if (PointsAtFolder(IniEditor.GetValue(iniPath, "Libraries", "NvngxDlssPath"), Path.Combine(targetFolder, "HelixSR")))
+                    IniEditor.SetValue(iniPath, "Libraries", "NvngxDlssPath", "auto");
+                CustomProvider.Select(iniPath, CustomProvider.HelixName);
+                return;
+            }
+            CustomProvider.Remove(targetFolder, CustomProvider.HelixName, iniPath);
+            IniEditor.SetValue(iniPath, "Libraries", "NvngxDlssPath", chosen);
             IniEditor.SetValue(iniPath, "DLSS", "Enabled", "true");
         }
 
@@ -639,8 +670,9 @@ namespace OptiScalerInjector.Services
             IniEditor.SetValue(ini, "HelixSR", "DlssModel", model.ToLowerInvariant());
             IniEditor.SetValue(ini, InjectorSection, DlssModelKey, model);
             RemoveLegacyModelKeys(ini);
-            if (!IsHelixSrScalerBuildIni(ini) && File.Exists(Path.Combine(helixFolder, ScalerDllName)) &&
-                PointsAtFolder(IniEditor.GetValue(ini, "Libraries", "NvngxDlssPath"), helixFolder))
+            if (!IsHelixSrScalerBuild(targetFolder, ini) && File.Exists(Path.Combine(helixFolder, ScalerDllName)) &&
+                (CustomProvider.Exists(targetFolder, CustomProvider.HelixName) ||
+                 PointsAtFolder(IniEditor.GetValue(ini, "Libraries", "NvngxDlssPath"), helixFolder)))
                 ApplyStockOptiScalerHosting(targetFolder, ini);
         }
 
@@ -997,9 +1029,9 @@ namespace OptiScalerInjector.Services
         private static void RestoreHelixSrUpscalers(string iniPath)
         {
             // Explicit dlss (not only "auto") so HelixSR's DLSS path is selected on both old and new OptiScaler builds.
-            IniEditor.SetValue(iniPath, "Upscalers", "Dx11Upscaler", "dlss");
-            IniEditor.SetValue(iniPath, "Upscalers", "Dx12Upscaler", "dlss");
-            IniEditor.SetValue(iniPath, "Upscalers", "VulkanUpscaler", "dlss");
+            IniEditor.SetValue(iniPath, "Upscalers", "Dx11Upscaler", HelixUpscalerValue(iniPath));
+            IniEditor.SetValue(iniPath, "Upscalers", "Dx12Upscaler", HelixUpscalerValue(iniPath));
+            IniEditor.SetValue(iniPath, "Upscalers", "VulkanUpscaler", HelixUpscalerValue(iniPath));
             if (IniEditor.GetValue(iniPath, "FSR", "Fsr4ForceEnableInt8") != null)
                 IniEditor.SetValue(iniPath, "FSR", "Fsr4ForceEnableInt8", Fsr4Int8Toggler.Int8Value(iniPath, false));
         }
@@ -1028,6 +1060,7 @@ namespace OptiScalerInjector.Services
             // Undo the Stable / Nightly DLSS library hook (ApplyStockOptiScalerHosting).
             if (File.Exists(iniPath) && PointsAtFolder(IniEditor.GetValue(iniPath, "Libraries", "NvngxDlssPath"), folder))
                 IniEditor.SetValue(iniPath, "Libraries", "NvngxDlssPath", "auto");
+            CustomProvider.Remove(targetFolder, CustomProvider.HelixName, iniPath);
             var proxyName = ReadProxyName(targetFolder);
             if (restoreProxy && !string.IsNullOrWhiteSpace(proxyName))
             {

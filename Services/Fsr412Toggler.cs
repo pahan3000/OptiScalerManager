@@ -117,9 +117,9 @@ namespace OptiScalerInjector.Services
 
                 var ffx = UpscalerSharpnessDefaults.IniUsesFfxNames(ini);
                 var keepDlss = HelixSrToggler.ShouldKeepHelixDlss(ini);
-                IniEditor.SetValue(ini, UpscalersSection, "Dx11Upscaler", keepDlss ? "dlss" : (ffx ? "ffx_12" : "fsr31_12"));
-                IniEditor.SetValue(ini, UpscalersSection, "Dx12Upscaler", keepDlss ? "dlss" : (ffx ? "ffx" : "fsr31"));
-                IniEditor.SetValue(ini, UpscalersSection, "VulkanUpscaler", keepDlss ? "dlss" : (ffx ? "ffx_12" : "fsr31_12"));
+                IniEditor.SetValue(ini, UpscalersSection, "Dx11Upscaler", keepDlss ? HelixSrToggler.HelixUpscalerValue(ini) : (ffx ? "ffx_12" : "fsr31_12"));
+                IniEditor.SetValue(ini, UpscalersSection, "Dx12Upscaler", keepDlss ? HelixSrToggler.HelixUpscalerValue(ini) : (ffx ? "ffx" : "fsr31"));
+                IniEditor.SetValue(ini, UpscalersSection, "VulkanUpscaler", keepDlss ? HelixSrToggler.HelixUpscalerValue(ini) : (ffx ? "ffx_12" : "fsr31_12"));
 
                 // Keys of older builds that would fight with Fsr4Model.
                 if (IniEditor.GetValue(ini, FsrSection, LegacyForceInt8Key) != null)
