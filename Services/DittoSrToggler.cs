@@ -33,6 +33,21 @@ namespace OptiScalerInjector.Services
             return File.Exists(ini) && string.Equals(IniEditor.GetValue(ini, Section, Key), "true", StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Takes DittoSR out of the game's main OptiScaler folder, where older versions swapped it in for AMD's DLLs,
+        /// and puts AMD's files back. A remove or reinject can leave those behind.
+        /// </summary>
+        public static void RemoveLeftovers(string targetFolder)
+        {
+            if (string.IsNullOrWhiteSpace(targetFolder) || !Directory.Exists(targetFolder)) return;
+            var payload = OptiScalerLayout.GetGamePayloadFolder(targetFolder);
+            foreach (var name in new[] { LoaderName, DllName, VkName })
+            {
+                try { Restore(Path.Combine(payload, name), targetFolder); }
+                catch { } // a running game keeps its DLLs locked; the next inject tries again
+            }
+        }
+
         public static void SetEnabled(string sourceFolder, string targetFolder, bool enabled)
         {
             var ini = Path.Combine(targetFolder ?? string.Empty, "OptiScaler.ini");

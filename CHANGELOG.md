@@ -2,6 +2,7 @@
 
 ## 1.0.1
 
+- Old DittoSR files are removed from games on inject and when HelixSR is turned on
 - DittoSR and HelixSR now show up and load on OptiScaler nightly
 
 ### New

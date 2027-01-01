@@ -410,6 +410,11 @@ namespace OptiScalerInjector.Services
             if (string.IsNullOrWhiteSpace(helixSrFolder) || !Directory.Exists(helixSrFolder))
                 throw new DirectoryNotFoundException("The installed HelixSR folder was not found. Use Download latest & install in extension settings first.");
 
+            // HelixSR replaces DittoSR, so no swapped DittoSR DLL may stay in the FSR path.
+            DittoSrToggler.RemoveLeftovers(targetFolder);
+            CustomProvider.Remove(targetFolder, CustomProvider.DittoName, iniPath);
+            if (DittoSrToggler.GetState(targetFolder)) IniEditor.SetValue(iniPath, "OptiScalerInjector", "DittoSr", "false");
+
             if (IsNgxLayout(helixSrFolder))
             {
                 EnableNgx(helixSrFolder, targetFolder, iniPath);

@@ -3131,6 +3131,9 @@ namespace OptiScalerInjector
 
             if (result.Success)
             {
+                // Old DittoSR swaps first; a game that still uses DittoSR gets it again below.
+                DittoSrToggler.RemoveLeftovers(targetFolder);
+
                 try
                 {
                     if (settings.GetHelixSrForGame(game.Id))
