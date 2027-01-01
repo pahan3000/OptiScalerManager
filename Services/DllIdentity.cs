@@ -13,6 +13,20 @@ namespace OptiScalerInjector.Services
     {
         private static readonly string[] DxvkModuleNames = { "dxgi.dll", "d3d11.dll", "d3d10core.dll", "d3d9.dll" };
 
+        /// <summary>True when the file is a ReShade build, judged by its version resource (not by its name).</summary>
+        public static bool IsReshade(string path)
+        {
+            try
+            {
+                if (!File.Exists(path)) return false;
+                var v = System.Diagnostics.FileVersionInfo.GetVersionInfo(path);
+                var text = v.ProductName + " " + v.FileDescription + " " + v.InternalName + " " + v.OriginalFilename + " " + v.CompanyName;
+                return text.IndexOf("reshade", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                       text.IndexOf("crosire", StringComparison.OrdinalIgnoreCase) >= 0;
+            }
+            catch { return false; }
+        }
+
         public static bool IsDxvk(string path)
         {
             return ContainsText(path, "DXVK");

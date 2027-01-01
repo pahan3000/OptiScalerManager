@@ -42,7 +42,6 @@ namespace OptiScalerInjector
 
         public OptiScalerInjectorPlugin(IPlayniteAPI api) : base(api)
         {
-            ReshadeManagerLink.Initialize(api.Paths.ExtensionsDataPath);
             settings = new OptiScalerInjectorSettings(this);
             Properties = new GenericPluginProperties
             {
@@ -1335,19 +1334,6 @@ namespace OptiScalerInjector
 
             yield return new GameMenuItem
             {
-                Description = "Toggle ReShade on/off",
-                MenuSection = "OptiScaler",
-                Action = a =>
-                {
-                    foreach (var game in args.Games)
-                    {
-                        ToggleReshadeForGame(game, showDialogs: true);
-                    }
-                }
-            };
-
-            yield return new GameMenuItem
-            {
                 Description = "Toggle force FSR 4.1",
                 MenuSection = "OptiScaler",
                 Action = a =>
@@ -1448,47 +1434,6 @@ namespace OptiScalerInjector
             IniEditor.SetValue(ini, "Menu", "FpsOverlayShortcutKey", OptiScalerInjectorSettings.NormalizeShortcutKey(fpsKey));
             IniEditor.SetValue(ini, "Menu", "FGShortcutKey", OptiScalerInjectorSettings.NormalizeShortcutKey(fgKey));
             return true;
-        }
-
-        public override void OnGameStarting(OnGameStartingEventArgs args)
-        {
-            try
-            {
-                var targetFolder = args?.Game == null ? null : ResolveTargetFolder(args.Game);
-                if (targetFolder != null) FileInjector.EnsureReshadeLoaded(targetFolder);
-            }
-            catch (Exception ex) { logger.Warn("OptiScalerInjector: could not set up ReShade before launch: " + ex.Message); }
-        }
-
-        internal void ToggleReshadeForGame(Game game, bool showDialogs)
-        {
-            var targetFolder = ResolveTargetFolder(game);
-            if (targetFolder == null)
-            {
-                if (showDialogs)
-                {
-                    ShowPopupErrorMessage(
-                        $"Could not determine the executable folder for '{game.Name}'. " +
-                        "Make sure the game is installed.", "OptiScaler Manager");
-                }
-                return;
-            }
-
-            var result = ReshadeToggler.Toggle(targetFolder);
-
-            if (!showDialogs)
-            {
-                return;
-            }
-
-            if (result.Success)
-            {
-                ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — ReShade");
-            }
-            else
-            {
-                ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — ReShade");
-            }
         }
 
         internal void SetFsr4Int8ForGame(Game game, bool enabled)
@@ -2310,8 +2255,9 @@ namespace OptiScalerInjector
                     HelixSrToggler.SetEnabled(settings.HelixSrFolder, targetFolder, false);
                 }
 
-                // The ini is removed below, so remember the game's ReShade on/off choice and put it back afterwards.
-                var reshadeBeforeSwitch = ReshadeToggler.GetState(targetFolder);
+                // The ini is removed below; keep the ReShade loading line that ReShade Manager set in it.
+                var oldIni = Path.Combine(targetFolder, "OptiScaler.ini");
+                var loadReshade = File.Exists(oldIni) ? IniEditor.GetValue(oldIni, "Plugins", "LoadReshade") : null;
 
                 // A different OptiScaler build must not inherit the old build's OptiScaler.ini: delete it along
                 // with the old payload so the new build seeds its own ini and the saved FSR 4 mode is re-applied on top.
@@ -2329,7 +2275,7 @@ namespace OptiScalerInjector
                 }
                 var result = FileInjector.Inject(
                     sourceFolder, targetFolder, proxy,
-                    settings.GetEffectiveEnableFakeNvapi(channel), settings.GetEffectiveForceDisableReflex(channel), settings.EnableReshadeByDefault,
+                    settings.GetEffectiveEnableFakeNvapi(channel), settings.GetEffectiveForceDisableReflex(channel),
                     IsDefaultFsr4Mode(Fsr4Int8Toggler.ModeNative), IsDefaultFsr4Mode("FSR 4.0.2d"),
                     settings.DefaultUpscaler, settings.OverrideSharpnessByDefault, settings.SharpnessValue,
                     settings.Fsr4Int8DllFolder, settings.DisableSplashByDefault,
@@ -2345,8 +2291,9 @@ namespace OptiScalerInjector
                     if (fromHelixSrChannel && !toHelixSrChannel)
                         settings.SetHelixSrForGame(game.Id, false);
 
-                    if (reshadeBeforeSwitch != ReshadeState.NotFound)
-                        ReshadeToggler.SetEnabled(targetFolder, reshadeBeforeSwitch == ReshadeState.Enabled);
+                    var newIni = Path.Combine(targetFolder, "OptiScaler.ini");
+                    if (loadReshade != null && File.Exists(newIni))
+                        IniEditor.SetValue(newIni, "Plugins", "LoadReshade", loadReshade);
 
                     var mode = settings.GetFsr4ModeForGame(game.Id);
                     if (string.Equals(mode, Fsr4Int8Toggler.ModeNative, StringComparison.OrdinalIgnoreCase)) SetFsr4NativeForGame(game, true);
@@ -2384,7 +2331,7 @@ namespace OptiScalerInjector
             FileInjector.PrepareForChannelSwitch(targetFolder);
             var reinjected = FileInjector.Inject(
                 GetOptiScalerSourceFolder(game), targetFolder, proxy,
-                settings.GetEffectiveEnableFakeNvapi(settings.GetOptiScalerChannelForGame(game.Id)), settings.GetEffectiveForceDisableReflex(settings.GetOptiScalerChannelForGame(game.Id)), settings.EnableReshadeByDefault,
+                settings.GetEffectiveEnableFakeNvapi(settings.GetOptiScalerChannelForGame(game.Id)), settings.GetEffectiveForceDisableReflex(settings.GetOptiScalerChannelForGame(game.Id)),
                 IsDefaultFsr4Mode(Fsr4Int8Toggler.ModeNative), IsDefaultFsr4Mode("FSR 4.0.2d"),
                 settings.DefaultUpscaler, settings.OverrideSharpnessByDefault, settings.SharpnessValue,
                 settings.Fsr4Int8DllFolder, settings.DisableSplashByDefault,
@@ -2487,7 +2434,7 @@ namespace OptiScalerInjector
 
             var result = FileInjector.Inject(
                 GetOptiScalerSourceFolder(game), targetFolder, ResolveProxyDllNameForInjection(game, targetFolder),
-                settings.GetEffectiveEnableFakeNvapi(settings.GetOptiScalerChannelForGame(game.Id)), settings.GetEffectiveForceDisableReflex(settings.GetOptiScalerChannelForGame(game.Id)), settings.EnableReshadeByDefault,
+                settings.GetEffectiveEnableFakeNvapi(settings.GetOptiScalerChannelForGame(game.Id)), settings.GetEffectiveForceDisableReflex(settings.GetOptiScalerChannelForGame(game.Id)),
                 IsDefaultFsr4Mode(Fsr4Int8Toggler.ModeNative), IsDefaultFsr4Mode("FSR 4.0.2d"),
                 settings.DefaultUpscaler, settings.OverrideSharpnessByDefault, settings.SharpnessValue,
                 settings.Fsr4Int8DllFolder, settings.DisableSplashByDefault,
@@ -2958,9 +2905,8 @@ namespace OptiScalerInjector
                 ReportActivity($"Updating OptiScaler files in {game.Name}…");
 
                 // Snapshot per-game binary-backed choices before refreshing the payload.
-                // A package update must not silently turn a custom FSR build or disabled
-                // ReShade back into the stock/default state.
-                var reshadeState = ReshadeToggler.GetState(targetFolder);
+                // A package update must not silently turn a custom FSR build back into
+                // the stock/default state.
                 var fsrModelState = Fsr4Int8Toggler.GetModelState(targetFolder);
                 var fsr4XyzEnabled = Fsr4XyzToggler.GetState(targetFolder);
                 var fsr4ShaderOverrideEnabled = Fsr4ShaderOverrideToggler.GetState(targetFolder);
@@ -2973,7 +2919,7 @@ namespace OptiScalerInjector
                 {
                     var result = FileInjector.Inject(
                         GetOptiScalerSourceFolder(game), targetFolder, ResolveProxyDllNameForInjection(game, targetFolder),
-                        settings.GetEffectiveEnableFakeNvapi(settings.GetOptiScalerChannelForGame(game.Id)), settings.GetEffectiveForceDisableReflex(settings.GetOptiScalerChannelForGame(game.Id)), settings.EnableReshadeByDefault,
+                        settings.GetEffectiveEnableFakeNvapi(settings.GetOptiScalerChannelForGame(game.Id)), settings.GetEffectiveForceDisableReflex(settings.GetOptiScalerChannelForGame(game.Id)),
                         IsDefaultFsr4Mode(Fsr4Int8Toggler.ModeNative), IsDefaultFsr4Mode("FSR 4.0.2d"),
                         settings.DefaultUpscaler, settings.OverrideSharpnessByDefault, settings.SharpnessValue,
                         settings.Fsr4Int8DllFolder, settings.DisableSplashByDefault,
@@ -2991,11 +2937,6 @@ namespace OptiScalerInjector
                     // Restore the binary-backed per-game choices that the refreshed stock
                     // payload may have overwritten. INI settings themselves are already
                     // preserved by FileInjector.Inject on existing installations.
-                    if (reshadeState != ReshadeState.NotFound)
-                    {
-                        ReshadeToggler.SetEnabled(targetFolder, reshadeState == ReshadeState.Enabled);
-                    }
-
                     var savedFsrMode = settings.GetFsr4ModeForGame(game.Id);
                     if (fsr412Model != null)
                     {
@@ -3121,7 +3062,7 @@ namespace OptiScalerInjector
 
             var result = FileInjector.Inject(
                 GetOptiScalerSourceFolder(game), targetFolder, ResolveProxyDllNameForInjection(game, targetFolder),
-                settings.GetEffectiveEnableFakeNvapi(settings.GetOptiScalerChannelForGame(game.Id)), settings.GetEffectiveForceDisableReflex(settings.GetOptiScalerChannelForGame(game.Id)), settings.EnableReshadeByDefault,
+                settings.GetEffectiveEnableFakeNvapi(settings.GetOptiScalerChannelForGame(game.Id)), settings.GetEffectiveForceDisableReflex(settings.GetOptiScalerChannelForGame(game.Id)),
                 IsDefaultFsr4Mode(Fsr4Int8Toggler.ModeNative), IsDefaultFsr4Mode("FSR 4.0.2d"),
                 settings.DefaultUpscaler, settings.OverrideSharpnessByDefault, settings.SharpnessValue,
                 settings.Fsr4Int8DllFolder, settings.DisableSplashByDefault,

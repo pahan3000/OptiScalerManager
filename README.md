@@ -11,7 +11,7 @@ A [Playnite](https://playnite.link) extension that installs [OptiScaler](https:/
 - **Upscaling:** default upscaler, FSR 4 modes and custom DLLs, HelixSR, sharpness and preset ratios.
 - **Frame generation** input and output, including Apex Neural Rendering FG.
 - **Latency and FPS:** FPS limit, V-Sync, low latency and Reflex options.
-- **Per game:** proxy DLL name, a settings panel, hotkeys and ReShade on/off.
+- **Per game:** proxy DLL name, a settings panel, hotkeys. ReShade is handled only by ReShade Manager.
 - **Downloads and updates:** OptiScaler stable and nightly, HelixSR and FSR 4 files.
 - **Looks:** Follow Playnite (default), Steam, Steam Dark or Windows 11, with an optional glass effect.
 

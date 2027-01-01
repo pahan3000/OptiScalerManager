@@ -35,10 +35,7 @@ namespace OptiScalerInjector.Services
             "libxess.dll",
             "libxess_dx11.dll",
             "libxess_fg.dll",
-            "OptiScaler.ini",
-            "ReShade.ini",
-            "ReShade64.dll",
-            "ReShadePreset.ini"
+            "OptiScaler.ini"
         };
 
         private const string ManifestFileName = "optiscaler_injector.manifest.json";
@@ -75,8 +72,6 @@ namespace OptiScalerInjector.Services
         /// Copies all supporting files, plus renames OptiScaler.dll to the chosen
         /// proxy DLL name (dxgi.dll, winmm.dll, etc.) so the game loads it.
         /// </summary>
-        // Matches ReshadeToggler's convention for a disabled ReShade DLL.
-        private const string ReshadeDisabledSuffix = ".disabled";
         private static readonly string[] ProxyNames =
         {
             "dxgi.dll", "winmm.dll", "version.dll", "dbghelp.dll", "wininet.dll", "winhttp.dll", "d3d12.dll"
@@ -157,7 +152,7 @@ namespace OptiScalerInjector.Services
             {
                 if (DllIdentity.IsDxvkModule(newPath))
                     return new InjectionResult { Success = false, Message = $"'{requested}' is a DXVK DLL and will not be overwritten. Choose another proxy name." };
-                if (ReshadeToggler.IsReshadeBinary(newPath))
+                if (DllIdentity.IsReshade(newPath))
                     return new InjectionResult { Success = false, Message = $"'{requested}' is a ReShade DLL and will not be overwritten. Choose another proxy name." };
                 if (DllIdentity.IsOptiScaler(newPath))
                     return new InjectionResult { Success = false, Message = $"An untracked OptiScaler DLL already exists as '{requested}'. Remove the duplicate before changing the proxy." };
@@ -248,18 +243,6 @@ namespace OptiScalerInjector.Services
             return result;
         }
 
-        /// <summary>Loads ReShade through OptiScaler and lists an added DLL in the manifest, so Remove deletes it.</summary>
-        public static void EnsureReshadeLoaded(string targetFolder)
-        {
-            var added = ReshadeToggler.EnsureLoaded(targetFolder);
-            var manifestPath = Path.Combine(targetFolder, ManifestFileName);
-            if (added == null || !File.Exists(manifestPath)) return;
-            var manifest = Playnite.SDK.Data.Serialization.FromJson<List<string>>(File.ReadAllText(manifestPath)) ?? new List<string>();
-            if (manifest.Contains(added)) return;
-            manifest.Add(added);
-            WriteManifest(targetFolder, manifest);
-        }
-
         private static void SnapshotOriginalProxy(string targetFolder, string proxyName, string proxyPath)
         {
             var backupDir = Path.Combine(targetFolder, BackupFolderName);
@@ -292,7 +275,6 @@ namespace OptiScalerInjector.Services
             string proxyDllName,
             bool enableFakeNvapi = false,
             bool forceDisableReflex = false,
-            bool enableReshadeByDefault = true,
             bool forceFsr41ByDefault = false,
             bool forceFsr4Int8ByDefault = false,
             string defaultUpscaler = "auto",
@@ -395,7 +377,6 @@ namespace OptiScalerInjector.Services
                 // OptiScaler's core DLL gets copied under whatever name the game will
                 // actually try to load at startup (dxgi.dll is the common default).
                 var optiScalerCore = OptiScalerLayout.FindSourceFile(sourceFolder, "OptiScaler.dll");
-                var migratedReshade = false;
                 if (File.Exists(optiScalerCore))
                 {
                     var proxyDest = Path.Combine(targetFolder, proxyDllName);
@@ -422,17 +403,22 @@ namespace OptiScalerInjector.Services
                         proxyDest = Path.Combine(targetFolder, proxyDllName);
                     }
 
-                    // The game already uses this proxy name for ReShade (e.g. installed with ReShade Manager).
-                    // Overwriting it would silently switch ReShade off, so keep a copy as ReShade64.dll: OptiScaler
-                    // loads it from there (LoadReshade=true is set below). The snapshot taken above restores the
-                    // original proxy, and the manifest removes this copy, when OptiScaler is removed again.
-                    var hostedReshade = Path.Combine(targetFolder, "ReShade64.dll");
-                    if (File.Exists(proxyDest) && !File.Exists(hostedReshade) && ReshadeToggler.IsReshadeBinary(proxyDest))
+                    // ReShade belongs to the ReShade Manager extension: never overwrite it, use another name.
+                    if (File.Exists(proxyDest) && DllIdentity.IsReshade(proxyDest))
                     {
-                        File.Copy(proxyDest, hostedReshade, overwrite: false);
-                        copiedFiles.Add("ReShade64.dll");
-                        migratedReshade = true;
-                        result.Warnings.Add($"ReShade was installed as {proxyDllName}. It now loads through OptiScaler (ReShade64.dll, LoadReshade=true).");
+                        var free = new[] { "winmm.dll", "version.dll", "wininet.dll", "winhttp.dll", "dbghelp.dll" }
+                            .FirstOrDefault(n =>
+                            {
+                                var p = Path.Combine(targetFolder, n);
+                                return !File.Exists(p) || DllIdentity.IsOptiScaler(p);
+                            });
+                        if (free == null)
+                            throw new InvalidOperationException(
+                                proxyDllName + " is ReShade in this game and every alternative proxy name is taken. Pick a free proxy DLL for this game.");
+
+                        result.Warnings.Add($"{proxyDllName} is ReShade in this game, so OptiScaler was installed as {free} instead. Add ReShade again with ReShade Manager to load it through OptiScaler.");
+                        proxyDllName = free;
+                        proxyDest = Path.Combine(targetFolder, proxyDllName);
                     }
 
                     File.Copy(optiScalerCore, proxyDest, overwrite: true);
@@ -446,56 +432,6 @@ namespace OptiScalerInjector.Services
                 }
 
                 var targetIniPath = Path.Combine(targetFolder, OptiScalerIniFileName);
-
-                // OptiScaler will only actually load ReShade64.dll if LoadReshade=true
-                // is set in its own ini — copying the DLL alone isn't enough. Whether
-                // that happens by default is controlled by the settings-level toggle;
-                // either way it can be flipped afterward per-game from the right-click menu.
-                // On the v10 layout the entry is "OptiScaler\ReShade64.dll", so match on the file name, not the start of the path.
-                var reshadeDllIndex = copiedFiles.FindIndex(f =>
-                {
-                    var name = Path.GetFileName(f) ?? string.Empty;
-                    return name.StartsWith("ReShade", StringComparison.OrdinalIgnoreCase) && name.EndsWith(".dll", StringComparison.OrdinalIgnoreCase);
-                });
-
-                if (reshadeDllIndex >= 0 && !targetIniExisted)
-                {
-                    if (!enableReshadeByDefault)
-                    {
-                        var dllName = copiedFiles[reshadeDllIndex];
-                        var dllPath = Path.Combine(targetFolder, dllName);
-                        var disabledPath = dllPath + ReshadeDisabledSuffix;
-
-                        if (File.Exists(dllPath))
-                        {
-                            if (File.Exists(disabledPath))
-                            {
-                                File.Delete(disabledPath); // stale leftover from a previous injection
-                            }
-
-                            File.Move(dllPath, disabledPath);
-                            copiedFiles[reshadeDllIndex] = dllName + ReshadeDisabledSuffix;
-                        }
-                    }
-
-                    if (File.Exists(targetIniPath))
-                    {
-                        IniEditor.SetValue(targetIniPath, "Plugins", "LoadReshade", enableReshadeByDefault ? "true" : "false");
-                    }
-                }
-
-                if (migratedReshade && File.Exists(targetIniPath))
-                {
-                    // The game had ReShade running: keep it on, whatever the "ReShade by default" setting says.
-                    ReshadeToggler.SetEnabled(targetFolder, true);
-                    // The seeding above may have recorded the ".disabled" name; make sure removal finds the live file too.
-                    if (!copiedFiles.Contains("ReShade64.dll")) copiedFiles.Add("ReShade64.dll");
-                }
-
-                // One ReShade build for every game: the one ReShade Manager maintains, not the one in the release.
-                ReshadeToggler.SyncFromReshadeManager(targetFolder);
-                var hostedDll = ReshadeToggler.EnsureLoaded(targetFolder);
-                if (hostedDll != null && !copiedFiles.Contains(hostedDll)) copiedFiles.Add(hostedDll);
 
                 if (enableFakeNvapi && !targetIniExisted)
                 {
@@ -1109,6 +1045,8 @@ namespace OptiScalerInjector.Services
                 foreach (var rel in files.OrderByDescending(x => x?.Length ?? 0))
                 {
                     if (string.IsNullOrWhiteSpace(rel)) continue;
+                    // Older versions listed ReShade files here; they are ReShade Manager's to remove.
+                    if (Path.GetFileName(rel).StartsWith("ReShade", StringComparison.OrdinalIgnoreCase)) continue;
                     if (DeleteInstalledFile(Path.Combine(targetFolder, rel), rel, pending)) removed++;
                 }
 
@@ -1286,10 +1224,7 @@ namespace OptiScalerInjector.Services
                     var isOverrideBackup =
                         string.Equals(name, "amd_fidelityfx_upscaler_dx12.dll.orig", StringComparison.OrdinalIgnoreCase) ||
                         name.EndsWith(".fsr4xyz.orig", StringComparison.OrdinalIgnoreCase);
-                    var isDisabledReshade = name.StartsWith("ReShade", StringComparison.OrdinalIgnoreCase) &&
-                        name.EndsWith(".dll.disabled", StringComparison.OrdinalIgnoreCase) &&
-                        ReshadeToggler.IsReshadeBinary(file);
-                    if (!isOverrideBackup && !isDisabledReshade) continue;
+                    if (!isOverrideBackup) continue;
 
                     var relative = file.Substring(targetFolder.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
                     if (DeleteInstalledFile(file, relative, pending)) removed++;
@@ -1298,7 +1233,7 @@ namespace OptiScalerInjector.Services
             catch (Exception ex)
             {
                 pending.Add(".generated-backups");
-                warnings.Add("Could not inspect generated backup or disabled ReShade files: " + ex.Message);
+                warnings.Add("Could not inspect generated backup files: " + ex.Message);
             }
         }
 

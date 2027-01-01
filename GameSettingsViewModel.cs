@@ -81,7 +81,6 @@ namespace OptiScalerInjector
             InvalidateTargetFolder();
             OnPropertyChanged(nameof(TargetFolderDisplay));
             RefreshInjectionButtonVisibility();
-            RefreshReshadeState();
             RefreshFsrModelState();
             RefreshFakeNvapiState();
             RefreshForceReflexState();
@@ -162,27 +161,6 @@ namespace OptiScalerInjector
                 }
                 SetValue(ref selectedProxyOption, next);
             }
-        }
-
-        private string reshadeStateText;
-        public string ReshadeStateText
-        {
-            get => reshadeStateText;
-            private set => SetValue(ref reshadeStateText, value);
-        }
-
-        private bool isReshadeOn;
-        public bool IsReshadeOn
-        {
-            get => isReshadeOn;
-            private set => SetValue(ref isReshadeOn, value);
-        }
-
-        private bool isReshadeToggleEnabled;
-        public bool IsReshadeToggleEnabled
-        {
-            get => isReshadeToggleEnabled;
-            private set => SetValue(ref isReshadeToggleEnabled, value);
         }
 
         private string fsr41StateText;
@@ -918,7 +896,6 @@ namespace OptiScalerInjector
         public ICommand InjectFsr402DllsCommand { get; }
         public ICommand RemoveFakeNvapiCommand { get; }
         public ICommand RemoveCommand { get; }
-        public ICommand ToggleReshadeCommand { get; }
 
         // ---- Per-game hotkeys (written into this game's OptiScaler.ini) ----------------------------
         public List<string> ShortcutKeyOptions { get; } = new List<string>();
@@ -1024,7 +1001,6 @@ namespace OptiScalerInjector
                 InvalidateTargetFolder();
                 OnPropertyChanged(nameof(TargetFolderDisplay));
                 RefreshInjectionButtonVisibility();
-                RefreshReshadeState();
                 RefreshFsrModelState();
                 RefreshFakeNvapiState();
                 RefreshForceReflexState();
@@ -1060,7 +1036,6 @@ namespace OptiScalerInjector
                 plugin.RemoveForGame(Game, showDialogs: true, confirm: false);
                 InvalidateTargetFolder();
                 RefreshInjectionButtonVisibility();
-                RefreshReshadeState();
                 RefreshFsrModelState();
                 RefreshFakeNvapiState();
                 RefreshForceReflexState();
@@ -1076,12 +1051,6 @@ namespace OptiScalerInjector
                 HotkeyStatusText = plugin.SetShortcutKeysForGame(Game, GameMenuKey, GameFpsKey, GameFgKey)
                     ? "Hotkeys written to this game's OptiScaler.ini. Restart the game to use them."
                     : "OptiScaler is not injected into this game yet.";
-            });
-
-            ToggleReshadeCommand = new RelayCommand(() =>
-            {
-                plugin.ToggleReshadeForGame(Game, showDialogs: false);
-                RefreshReshadeState();
             });
 
             ToggleFsr41Command = new RelayCommand(() =>
@@ -1175,7 +1144,6 @@ namespace OptiScalerInjector
             CloseCommand = new RelayCommand(() => CloseRequested?.Invoke());
 
             RefreshHotkeys();
-            RefreshReshadeState();
             RefreshFsrModelState();
             RefreshFakeNvapiState();
             RefreshForceReflexState();
@@ -1379,32 +1347,6 @@ namespace OptiScalerInjector
             GameMenuKey = current[0];
             GameFpsKey = current[1];
             GameFgKey = current[2];
-        }
-
-        private void RefreshReshadeState()
-        {
-            var targetFolder = TargetFolder;
-            var state = targetFolder != null ? ReshadeToggler.GetState(targetFolder) : ReshadeState.NotFound;
-
-            switch (state)
-            {
-                case ReshadeState.Enabled:
-                    ReshadeStateText = "ReShade: enabled";
-                    break;
-                case ReshadeState.Disabled:
-                    ReshadeStateText = "ReShade: disabled";
-                    break;
-                default:
-                    // Without a ReShade DLL in the game, ReShade Manager's build can be installed by the toggle.
-                    ReshadeStateText = ReshadeManagerLink.IsAvailable
-                        ? "ReShade: not installed (the switch installs ReShade Manager's build)"
-                        : "ReShade: not installed";
-                    break;
-            }
-
-            IsReshadeOn = state == ReshadeState.Enabled;
-            IsReshadeToggleEnabled = state != ReshadeState.NotFound ||
-                                     (targetFolder != null && ReshadeManagerLink.IsAvailable);
         }
 
         private void RefreshFsrModelState()

@@ -51,7 +51,6 @@ namespace OptiScalerInjector
         private string latencySyncInterval = "auto";
         private bool enableFakeNvapi = false;
         private bool forceDisableReflex = false;
-        private bool enableReshadeByDefault = true;
         private bool forceFsr41ByDefault = false;
         private bool forceFsr4Int8ByDefault = false;
         private string fsr4DefaultMode = null;
@@ -147,21 +146,6 @@ namespace OptiScalerInjector
         {
             get => glassEffect;
             set => SetValue(ref glassEffect, value);
-        }
-
-        private bool useReshadeManagerBuild = true;
-        /// <summary>
-        /// The ReShade toggle uses the ReShade DLL from the folder set in the ReShade Manager extension
-        /// (kept up to date there) instead of the one inside the OptiScaler build.
-        /// </summary>
-        public bool UseReshadeManagerBuild
-        {
-            get => useReshadeManagerBuild;
-            set
-            {
-                SetValue(ref useReshadeManagerBuild, true); // no UI: always on
-                ReshadeManagerLink.Enabled = useReshadeManagerBuild;
-            }
         }
 
         // Games awaiting an automatic refresh survive a restart or a running game.
@@ -324,12 +308,6 @@ namespace OptiScalerInjector
         {
             get => forceDisableReflex;
             set => SetValue(ref forceDisableReflex, false); // no global UI: Reflex follows the game (auto)
-        }
-
-        public bool EnableReshadeByDefault
-        {
-            get => enableReshadeByDefault;
-            set => SetValue(ref enableReshadeByDefault, value);
         }
 
         public bool ForceFsr41ByDefault
@@ -1242,7 +1220,6 @@ namespace OptiScalerInjector
                 OptiScalerFolder = saved.OptiScalerFolder;
                 ProxyDllName = saved.ProxyDllName;
                 AutoInjectOnInstall = saved.AutoInjectOnInstall;
-                UseReshadeManagerBuild = saved.UseReshadeManagerBuild;
                 ShowTopPanelButton = saved.ShowTopPanelButton;
                 ShowPopups = saved.ShowPopups;
                 ThemePreset = saved.ThemePreset;
@@ -1273,7 +1250,6 @@ namespace OptiScalerInjector
                 LatencySyncInterval = saved.LatencySyncInterval;
                 EnableFakeNvapi = saved.EnableFakeNvapi;
                 ForceDisableReflex = saved.ForceDisableReflex;
-                EnableReshadeByDefault = saved.EnableReshadeByDefault;
                 ForceFsr41ByDefault = saved.ForceFsr41ByDefault;
                 ForceFsr4Int8ByDefault = saved.ForceFsr4Int8ByDefault;
                 // Compact selector migration. Existing users keep their previous choice;
@@ -1403,7 +1379,6 @@ namespace OptiScalerInjector
             OptiScalerFolder = editingClone.OptiScalerFolder;
             ProxyDllName = editingClone.ProxyDllName;
             AutoInjectOnInstall = editingClone.AutoInjectOnInstall;
-            UseReshadeManagerBuild = editingClone.UseReshadeManagerBuild;
             ShowTopPanelButton = editingClone.ShowTopPanelButton;
             ShowPopups = editingClone.ShowPopups;
             ThemePreset = editingClone.ThemePreset;
@@ -1435,7 +1410,6 @@ namespace OptiScalerInjector
             LatencySyncInterval = editingClone.LatencySyncInterval;
             EnableFakeNvapi = editingClone.EnableFakeNvapi;
             ForceDisableReflex = editingClone.ForceDisableReflex;
-            EnableReshadeByDefault = editingClone.EnableReshadeByDefault;
             ForceFsr41ByDefault = editingClone.ForceFsr41ByDefault;
             ForceFsr4Int8ByDefault = editingClone.ForceFsr4Int8ByDefault;
             Fsr4DefaultMode = editingClone.Fsr4DefaultMode;

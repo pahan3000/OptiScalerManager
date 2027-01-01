@@ -432,15 +432,6 @@
               </StackPanel>
               <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding ShowPopups, Mode=TwoWay}" Margin="0,0,16,0" VerticalAlignment="Center"/>
             </Grid>
-            <Grid Style="{StaticResource SwitchRowStyle}">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-              </Grid.ColumnDefinitions>
-              <Border Grid.ColumnSpan="2" Background="{DynamicResource UiCard}" CornerRadius="4" IsHitTestVisible="False"/>
-              <TextBlock Grid.Column="0" Text="ReShade by default" VerticalAlignment="Center" Margin="16,8,16,8"/>
-              <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding EnableReshadeByDefault, Mode=TwoWay}" Margin="0,0,16,0" VerticalAlignment="Center"/>
-            </Grid>
             <Grid Style="{StaticResource SwitchRowStyle}" Visibility="Collapsed">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>

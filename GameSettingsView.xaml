@@ -290,11 +290,6 @@
                         <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Win11OutlineIcon}" Data="{StaticResource GearIconGeometry}"/><TextBlock Text="General" Style="{StaticResource SectionHeader}" VerticalAlignment="Center"/></StackPanel>
                     </Expander.Header>
                     <StackPanel>
-                        <Grid Style="{StaticResource SwitchRowStyle}">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="ReShade" VerticalAlignment="Center"/>
-                            <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding IsReshadeOn, Mode=OneWay}" IsEnabled="{Binding IsReshadeToggleEnabled}" Command="{Binding ToggleReshadeCommand}"/>
-                        </Grid>
                         <Grid Margin="0,6,0,6">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Upscaler addon" VerticalAlignment="Center"/>

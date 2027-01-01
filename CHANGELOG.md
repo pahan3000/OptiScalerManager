@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- ReShade is handled only by ReShade Manager: the ReShade switch, menu item and "ReShade by default" setting are gone
+
 ## 1.0.1
 
 - Old DittoSR files are removed from games on inject and when HelixSR is turned on
