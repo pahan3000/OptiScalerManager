@@ -9,7 +9,7 @@ A [Playnite](https://playnite.link) extension that installs [OptiScaler](https:/
 - **Inject and remove** from the game menu. Removing restores the original game files from a backup.
 - **Auto-inject** newly installed or added games, with DLSS / FSR / XeSS detection.
 - **Upscaling:** default upscaler, FSR 4 modes and custom DLLs, HelixSR, sharpness and preset ratios.
-- **Frame generation** input and output, including Apex Neural Rendering FG.
+- **Frame generation** input and output, plus Apex Neural Rendering (upscaling and frame generation).
 - **Latency and FPS:** FPS limit, V-Sync, low latency and Reflex options.
 - **Per game:** proxy DLL name, a settings panel, hotkeys. ReShade is handled only by ReShade Manager.
 - **Downloads and updates:** OptiScaler stable and nightly, HelixSR and FSR 4 files.

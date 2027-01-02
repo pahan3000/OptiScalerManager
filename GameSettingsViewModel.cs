@@ -518,7 +518,7 @@ namespace OptiScalerInjector
         private const string FgOff = "Off";
         private const string FgNukems = "FSR FG (Nukem's)";
         private const string FgHelix = "HelixSR FG";
-        private const string FgApex = "Apex Neural Rendering FG";
+        private const string FgApex = AnrFgToggler.ProviderName;
         private const string FgCustom = "Custom";
 
         public System.Collections.ObjectModel.ObservableCollection<string> FgModeOptions { get; } =

@@ -176,7 +176,7 @@ namespace OptiScalerInjector.Services
                 catch (Exception ex) { incomplete = true; lines.Add("HelixSR check failed: " + Why(ex)); }
             }
 
-            // Apex Neural Rendering FG (frame generation provider). Only checked once it is actually downloaded.
+            // Apex Neural Rendering (frame generation provider). Only checked once it is actually downloaded.
             var anrFolder = settings?.AnrFgFolder;
             if (AnrFgToggler.IsInstalled(anrFolder))
             {
@@ -186,12 +186,12 @@ namespace OptiScalerInjector.Services
                     var installed = AnrFgToggler.ReadInstalledVersion(anrFolder);
                     var installedAsset = AnrFgToggler.ReadInstalledAssetFingerprint(anrFolder);
                     if (string.IsNullOrWhiteSpace(installed))
-                    { incomplete = true; lines.Add($"ANR FG: installed version unknown; latest {anr.Version}."); }
+                    { incomplete = true; lines.Add($"ANR: installed version unknown; latest {anr.Version}."); }
                     else if (!string.Equals(installed, anr.Tag, StringComparison.OrdinalIgnoreCase))
                     {
                         updates = true;
                         anrUpdate = true;
-                        lines.Add($"ANR FG: {AnrFgToggler.VersionFromTag(installed)} -> {anr.Version}");
+                        lines.Add($"ANR: {AnrFgToggler.VersionFromTag(installed)} -> {anr.Version}");
                     }
                     else if (!string.IsNullOrWhiteSpace(anr.Fingerprint) && !string.IsNullOrWhiteSpace(installedAsset) &&
                              !string.Equals(installedAsset, anr.Fingerprint, StringComparison.OrdinalIgnoreCase))
@@ -199,11 +199,11 @@ namespace OptiScalerInjector.Services
                         // Same tag, replaced asset (the author re-uploads a fixed package under the same release).
                         updates = true;
                         anrUpdate = true;
-                        lines.Add($"ANR FG: {anr.Version} package was revised; an update is available.");
+                        lines.Add($"ANR: {anr.Version} package was revised; an update is available.");
                     }
-                    else lines.Add($"ANR FG: up to date ({anr.Version}).");
+                    else lines.Add($"ANR: up to date ({anr.Version}).");
                 }
-                catch (Exception ex) { incomplete = true; lines.Add("ANR FG check failed: " + Why(ex)); }
+                catch (Exception ex) { incomplete = true; lines.Add("ANR check failed: " + Why(ex)); }
             }
 
             // Scan each package's actual DLLs before querying its release. Version markers

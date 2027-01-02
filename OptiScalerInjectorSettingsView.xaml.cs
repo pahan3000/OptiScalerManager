@@ -2945,7 +2945,7 @@ namespace OptiScalerInjector
             Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
         }
 
-        // ---- Apex Neural Rendering FG (frame generation provider) ------------------------------------
+        // ---- Apex Neural Rendering (frame generation provider) ------------------------------------
 
         private void AnrFgGitHub_Click(object sender, RoutedEventArgs e)
         {
@@ -3013,21 +3013,21 @@ namespace OptiScalerInjector
         }
 
         /// <summary>
-        /// Download ANR FG (first time), or check and update it. The addon package is fetched from the newest apex-compute/ANR
+        /// Download ANR (first time), or check and update it. The addon package is fetched from the newest apex-compute/ANR
         /// release, its provider DLL is verified against the hash the package declares, and the copy in every game that
-        /// already uses ANR FG is refreshed afterwards.
+        /// already uses ANR is refreshed afterwards.
         /// </summary>
         private async void AnrFgDownload_Click(object sender, RoutedEventArgs e)
         {
             if (Settings == null) return;
-            const string title = "OptiScaler Manager — ANR FG";
+            const string title = "OptiScaler Manager — ANR";
             if (string.IsNullOrWhiteSpace(Settings.OptiScalerFolder) || !Directory.Exists(Settings.OptiScalerFolder))
             {
-                ShowPopupMessage("Set or install the OptiScaler folder first; ANR FG is kept beside it.", title, MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowPopupMessage("Set or install the OptiScaler folder first; ANR is kept beside it.", title, MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
-            var wasInstalled = Settings.IsAnrFgInstalled;
+            var wasInstalled = Settings.IsAnrFgInstalled || AnrFgToggler.IsLegacyInstalled(Settings.AnrFgFolder);
             Mouse.OverrideCursor = Cursors.Wait;
             SetBusy(true);
             string archivePath = null;
@@ -3047,7 +3047,7 @@ namespace OptiScalerInjector
                     if (sameTag && sameAsset)
                     {
                         Settings.ClearAnrFgUpdateNotice();
-                        SetAnrFgStatus("ANR FG " + info.Version + " is up to date.");
+                        SetAnrFgStatus("ANR " + info.Version + " is up to date.");
                         success = true;
                         RefreshAnrFgUi();
                         return;
@@ -3057,7 +3057,7 @@ namespace OptiScalerInjector
                 var cacheDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OptiScalerInjector", "Downloads");
                 Directory.CreateDirectory(cacheDir);
                 archivePath = Path.Combine(cacheDir, info.AssetName);
-                SetAnrFgStatus("Downloading ANR FG " + info.Version + "…");
+                SetAnrFgStatus("Downloading ANR " + info.Version + "…");
                 await Task.Run(() => DownloadFile(info.AssetUrl, archivePath)).ConfigureAwait(true);
 
                 var temp = Path.Combine(Path.GetTempPath(), "anr" + Guid.NewGuid().ToString("N").Substring(0, 8));
@@ -3082,21 +3082,21 @@ namespace OptiScalerInjector
                 Settings.NotifyCustomFsr4ModesChanged();
 
                 var refreshed = wasInstalled ? Settings.RefreshAnrFgInGames() : string.Empty;
-                SetAnrFgStatus("ANR FG " + info.Version + (wasInstalled ? " updated." : " installed."));
+                SetAnrFgStatus("ANR " + info.Version + (wasInstalled ? " updated." : " installed."));
                 ShowPopupMessage(
-                    "ANR FG " + info.Version + (wasInstalled ? " updated." : " downloaded.") + "\n\n" +
+                    "ANR " + info.Version + (wasInstalled ? " updated." : " downloaded.") + "\n\n" +
                     (wasInstalled
                         ? refreshed
-                        : "Turn it on per game (right-click > OptiScaler > Toggle ANR frame generation, or the per-game window), " +
+                        : "Turn it on per game (right-click > OptiScaler > Toggle ANR, or the per-game window), " +
                           "or pick it as the Nvngx replacement for all games. Then switch on DLSS frame generation in the game.") +
-                    "\n\nANR FG needs an OptiScaler build with custom frame generation providers (the Nightly build).",
+                    "\n\nANR needs an OptiScaler build with custom frame generation providers (the Nightly build).",
                     title, MessageBoxButton.OK, MessageBoxImage.Information);
                 success = true;
                 RefreshAnrFgUi();
             }
             catch (Exception ex)
             {
-                SetAnrFgStatus("ANR FG download failed: " + ex.Message);
+                SetAnrFgStatus("ANR download failed: " + ex.Message);
                 LogActivity(ex.GetType().Name + ": " + ex.Message);
                 ShowPopupMessage(ex.Message, title, MessageBoxButton.OK, MessageBoxImage.Error);
             }
@@ -3112,22 +3112,22 @@ namespace OptiScalerInjector
         {
             if (Settings == null || !Settings.IsAnrFgInstalled) return;
             var confirm = ShowPopupMessage(
-                "Remove the downloaded ANR FG package?\n\n" + Settings.AnrFgFolder +
-                "\n\nGames that already use ANR FG keep their copy (turn it off per game to remove it there). " +
+                "Remove the downloaded ANR package?\n\n" + Settings.AnrFgFolder +
+                "\n\nGames that already use ANR keep their copy (turn it off per game to remove it there). " +
                 "Turning it on for another game needs the download again.",
-                "OptiScaler Manager — Remove ANR FG", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                "OptiScaler Manager — Remove ANR", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (confirm != MessageBoxResult.Yes) return;
             try
             {
                 AnrFgToggler.RemoveManagedPackage(Settings.AnrFgFolder);
                 Settings.ClearAnrFgUpdateNotice();
                 Settings.NotifyCustomFsr4ModesChanged();
-                SetAnrFgStatus("ANR FG removed.");
+                SetAnrFgStatus("ANR removed.");
                 RefreshAnrFgUi();
             }
             catch (Exception ex)
             {
-                ShowPopupMessage("Could not remove ANR FG:\n" + ex.Message, "OptiScaler Manager — Remove ANR FG", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowPopupMessage("Could not remove ANR:\n" + ex.Message, "OptiScaler Manager — Remove ANR", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

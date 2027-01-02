@@ -1386,7 +1386,7 @@ namespace OptiScalerInjector
 
             yield return new GameMenuItem
             {
-                Description = "Toggle ANR frame generation (Apex Neural Rendering FG)",
+                Description = "Toggle ANR (upscaling + frame generation)",
                 MenuSection = "OptiScaler",
                 Action = a =>
                 {
@@ -1754,9 +1754,9 @@ namespace OptiScalerInjector
             }
         }
 
-        // ---- Apex Neural Rendering FG (frame generation provider) --------------------------------
+        // ---- Apex Neural Rendering (frame generation provider) --------------------------------
 
-        /// <summary>Flips ANR FG for a game and remembers the choice, so re-injecting / updating keeps it.</summary>
+        /// <summary>Flips ANR for a game and remembers the choice, so re-injecting / updating keeps it.</summary>
         internal void ToggleAnrFgForGame(Game game, bool showDialogs)
         {
             var targetFolder = ResolveTargetFolder(game);
@@ -1770,8 +1770,8 @@ namespace OptiScalerInjector
             var enable = AnrFgToggler.GetState(targetFolder) != AnrFgState.Enabled;
             var result = SetAnrFgForGame(game, targetFolder, enable);
             if (!showDialogs) return;
-            if (result.Success) ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — ANR FG");
-            else ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — ANR FG");
+            if (result.Success) ShowPopupMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — ANR");
+            else ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — ANR");
         }
 
         internal AnrFgResult SetAnrFgForGame(Game game, string targetFolder, bool enable)
@@ -1782,7 +1782,7 @@ namespace OptiScalerInjector
             return result;
         }
 
-        /// <summary>After OptiScaler was (re)injected: put ANR FG back for games that use it (per-game choice, else the global Nvngx replacement setting).</summary>
+        /// <summary>After OptiScaler was (re)injected: put ANR back for games that use it (per-game choice, else the global Nvngx replacement setting).</summary>
         private void ApplyAnrFgAfterInject(Game game, string targetFolder, InjectionResult result)
         {
             try
@@ -1791,20 +1791,20 @@ namespace OptiScalerInjector
                 var anr = AnrFgToggler.Enable(settings.AnrFgFolder, targetFolder);
                 if (!anr.Success)
                 {
-                    logger.Warn($"OptiScalerInjector: ANR FG for '{game.Name}': {anr.Message}");
-                    result?.Warnings.Add("ANR FG: " + anr.Message);
+                    logger.Warn($"OptiScalerInjector: ANR for '{game.Name}': {anr.Message}");
+                    result?.Warnings.Add("ANR: " + anr.Message);
                 }
             }
             catch (Exception ex)
             {
-                logger.Warn($"OptiScalerInjector: ANR FG post-inject for '{game.Name}': {ex.Message}");
-                result?.Warnings.Add("ANR FG: " + ex.Message);
+                logger.Warn($"OptiScalerInjector: ANR post-inject for '{game.Name}': {ex.Message}");
+                result?.Warnings.Add("ANR: " + ex.Message);
             }
         }
 
         internal void ClearAnrFgUpdateNotification() => RemoveNotification("optiscaler-injector-update-anrfg");
 
-        /// <summary>Copies a freshly downloaded ANR FG package into every game that has it enabled. Returns a one-line summary.</summary>
+        /// <summary>Copies a freshly downloaded ANR package into every game that has it enabled. Returns a one-line summary.</summary>
         internal string RefreshAnrFgInGames()
         {
             var updated = 0;
@@ -1821,8 +1821,8 @@ namespace OptiScalerInjector
                 }
                 catch (Exception ex) { failed.Add((game?.Name ?? "?") + ": " + ex.Message); }
             }
-            if (updated == 0 && failed.Count == 0) return "No game uses ANR FG yet.";
-            return "ANR FG refreshed in " + updated + " game(s)." + (failed.Count > 0 ? " Skipped: " + string.Join("; ", failed) : string.Empty);
+            if (updated == 0 && failed.Count == 0) return "No game uses ANR yet.";
+            return "ANR refreshed in " + updated + " game(s)." + (failed.Count > 0 ? " Skipped: " + string.Join("; ", failed) : string.Empty);
         }
 
         internal void ToggleFsr4XyzForGame(Game game, bool enable, bool showDialogs)
@@ -2540,7 +2540,7 @@ namespace OptiScalerInjector
 
             Show("optiscaler-injector-update-optiscaler", report.OptiScalerHasUpdate, settings.NotifyOptiScalerUpdate, "OptiScaler");
             Show("optiscaler-injector-update-helixsr", report.HelixSrHasUpdate, settings.NotifyHelixSrUpdate, "HelixSR");
-            Show("optiscaler-injector-update-anrfg", report.AnrFgHasUpdate, settings.NotifyAnrFgUpdate, "ANR FG");
+            Show("optiscaler-injector-update-anrfg", report.AnrFgHasUpdate, settings.NotifyAnrFgUpdate, "ANR");
             Show("optiscaler-injector-update-cyboman", report.CybomanHasUpdate, settings.NotifyFsrDllUpdates, "FSR 4.1.1 shader overrides");
             RemoveNotification("optiscaler-injector-managed-updates");
         }

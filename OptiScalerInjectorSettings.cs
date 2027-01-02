@@ -857,7 +857,7 @@ namespace OptiScalerInjector
             set => SetValue(ref helixSrOverrides, value ?? new Dictionary<Guid, bool>());
         }
 
-        /// <summary>Per-game ANR FG choice. A game without an entry follows the global Nvngx replacement setting.</summary>
+        /// <summary>Per-game ANR choice. A game without an entry follows the global Nvngx replacement setting.</summary>
         public Dictionary<Guid, bool> AnrFgOverrides
         {
             get => anrFgOverrides;
@@ -1338,6 +1338,8 @@ namespace OptiScalerInjector
                 ProxyDllOverrides = saved.ProxyDllOverrides ?? new Dictionary<Guid, string>();
                 HelixSrOverrides = saved.HelixSrOverrides ?? new Dictionary<Guid, bool>();
                 AnrFgOverrides = saved.AnrFgOverrides ?? new Dictionary<Guid, bool>();
+                if (string.Equals(FgNvngxReplacement, AnrFgToggler.LegacyProviderName, StringComparison.OrdinalIgnoreCase))
+                    FgNvngxReplacement = AnrFgToggler.ProviderName;
                 HelixSrFsr4Int8Overrides = saved.HelixSrFsr4Int8Overrides ?? new Dictionary<Guid, bool>();
                 Fsr4ModeOverrides = saved.Fsr4ModeOverrides ?? new Dictionary<Guid, string>();
                 Fsr4NativeModelOverrides = saved.Fsr4NativeModelOverrides ?? new Dictionary<Guid, string>();

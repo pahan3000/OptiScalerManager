@@ -643,7 +643,7 @@
             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
               <RadioButton x:Name="TabOptiScaler" Style="{StaticResource PillTab}" GroupName="DownloadTabs" Content="OptiScaler" IsChecked="True"/>
               <RadioButton x:Name="TabFsr4Int8" Style="{StaticResource PillTab}" GroupName="DownloadTabs" Content="FSR DLLs"/>
-              <RadioButton x:Name="TabAnrFg" Style="{StaticResource PillTab}" GroupName="DownloadTabs" Content="ANR FG"/>
+              <RadioButton x:Name="TabAnrFg" Style="{StaticResource PillTab}" GroupName="DownloadTabs" Content="ANR"/>
             </StackPanel>
 
             <StackPanel Visibility="{Binding IsChecked, ElementName=TabOptiScaler, Converter={StaticResource BoolToVis}}">
@@ -785,9 +785,9 @@
                   <StackPanel Grid.Row="0" Grid.ColumnSpan="2">
                     <WrapPanel Margin="0,0,0,2">
                       <TextBlock Style="{StaticResource DownloadCardTitle}" Text="Apex Neural Rendering FG"/>
-                      <Border x:Name="AnrFgInstalledBadge" Style="{StaticResource BadgeGreen}" Visibility="Collapsed"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="✓ ANR FG INSTALLED"/></Border>
+                      <Border x:Name="AnrFgInstalledBadge" Style="{StaticResource BadgeGreen}" Visibility="Collapsed"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="✓ ANR INSTALLED"/></Border>
                     </WrapPanel>
-                    <TextBlock Style="{StaticResource DownloadCardDesc}" TextWrapping="Wrap" Text="Frame generation only (beta); ANR upscaling is not released yet. Downloads the addon package once; turn it on per game from the right-click menu or the per-game window, or pick it as the Nvngx replacement. Needs an OptiScaler build with custom frame generation providers (Nightly)."/>
+                    <TextBlock Style="{StaticResource DownloadCardDesc}" TextWrapping="Wrap" Text="Neural upscaling (DirectX 12) and frame generation (beta). Downloads the add-on once; turn it on per game from the right-click menu or the per-game window."/>
                   </StackPanel>
                   <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -865,8 +865,8 @@
               </Grid.ColumnDefinitions>
               <Border Grid.ColumnSpan="2" Background="{DynamicResource UiCard}" CornerRadius="4" IsHitTestVisible="False"/>
               <StackPanel Grid.Column="0" Margin="16,8,16,8">
-                <TextBlock Text="ANR FG" VerticalAlignment="Center"/>
-                <TextBlock Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Text="&quot;ANR FG has got an update.&quot;"/>
+                <TextBlock Text="ANR" VerticalAlignment="Center"/>
+                <TextBlock Style="{StaticResource ReShadeMutedText}" TextWrapping="Wrap" Text="&quot;ANR has got an update.&quot;"/>
               </StackPanel>
               <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding NotifyAnrFgUpdate, Mode=TwoWay}" Margin="0,0,16,0" VerticalAlignment="Center"/>
             </Grid>
