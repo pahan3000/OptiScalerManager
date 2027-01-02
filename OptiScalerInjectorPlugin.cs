@@ -1386,7 +1386,7 @@ namespace OptiScalerInjector
 
             yield return new GameMenuItem
             {
-                Description = "Toggle ANR (upscaling + frame generation)",
+                Description = "Toggle ANR frame generation",
                 MenuSection = "OptiScaler",
                 Action = a =>
                 {
@@ -1776,7 +1776,7 @@ namespace OptiScalerInjector
 
         internal AnrFgResult SetAnrFgForGame(Game game, string targetFolder, bool enable)
         {
-            var result = enable ? AnrFgToggler.Enable(settings.AnrFgFolder, targetFolder) : AnrFgToggler.Disable(targetFolder);
+            var result = enable ? AnrFgToggler.Enable(settings.AnrFgFolder, targetFolder, false, true) : AnrFgToggler.Disable(targetFolder, false, true);
             // Only remember the choice when it took effect, so a failed attempt doesn't silently retry on every inject.
             if (result.Success) settings.SetAnrFgForGame(game.Id, enable);
             return result;
@@ -1788,7 +1788,7 @@ namespace OptiScalerInjector
             try
             {
                 if (game == null || !settings.GetAnrFgForGame(game.Id) || !settings.IsAnrFgInstalled) return;
-                var anr = AnrFgToggler.Enable(settings.AnrFgFolder, targetFolder);
+                var anr = AnrFgToggler.Enable(settings.AnrFgFolder, targetFolder, false, true);
                 if (!anr.Success)
                 {
                     logger.Warn($"OptiScalerInjector: ANR for '{game.Name}': {anr.Message}");
@@ -1800,6 +1800,18 @@ namespace OptiScalerInjector
                 logger.Warn($"OptiScalerInjector: ANR post-inject for '{game.Name}': {ex.Message}");
                 result?.Warnings.Add("ANR: " + ex.Message);
             }
+        }
+
+        /// <summary>ANR as the upscaler only. Returns the problem, or null when it worked.</summary>
+        internal string SetAnrSrForGame(Game game, bool enable, bool showDialogs)
+        {
+            var folder = ResolveTargetFolder(game);
+            if (folder == null) return "Could not determine the game's executable folder.";
+            var result = enable ? AnrFgToggler.Enable(settings.AnrFgFolder, folder, true, false) : AnrFgToggler.Disable(folder, true, false);
+            if (result.Success) return null;
+            logger.Warn($"OptiScalerInjector: ANR upscaler for '{game.Name}': {result.Message}");
+            if (showDialogs) ShowPopupErrorMessage($"{game.Name}: {result.Message}", "OptiScaler Manager — ANR");
+            return result.Message;
         }
 
         internal void ClearAnrFgUpdateNotification() => RemoveNotification("optiscaler-injector-update-anrfg");
@@ -1815,8 +1827,11 @@ namespace OptiScalerInjector
                 {
                     if (game == null || !IsPcGame(game) || !IsGameInstalledOnDisk(game)) continue;
                     var folder = ResolveTargetFolder(game);
-                    if (folder == null || AnrFgToggler.GetState(folder) != AnrFgState.Enabled) continue;
-                    var r = AnrFgToggler.Enable(settings.AnrFgFolder, folder);
+                    if (folder == null) continue;
+                    var sr = AnrFgToggler.IsSrEnabled(folder);
+                    var fg = AnrFgToggler.GetState(folder) == AnrFgState.Enabled;
+                    if (!sr && !fg) continue;
+                    var r = AnrFgToggler.Enable(settings.AnrFgFolder, folder, sr, fg);
                     if (r.Success) updated++; else failed.Add(game.Name + ": " + r.Message);
                 }
                 catch (Exception ex) { failed.Add((game?.Name ?? "?") + ": " + ex.Message); }
@@ -2304,6 +2319,7 @@ namespace OptiScalerInjector
                     else if (Fsr4ShaderOverrideToggler.VariantForMode(mode) != null) ToggleFsr4ShaderOverrideForGame(game, true, showDialogs: false, variant: Fsr4ShaderOverrideToggler.VariantForMode(mode));
                     else if (Fsr412Toggler.ModelForMode(mode) != null) fsr412Problem = SetFsr412ForGame(game, Fsr412Toggler.ModelForMode(mode), true, showDialogs: false);
                     else if (mode == DittoSrToggler.Mode) fsr412Problem = SetDittoSrForGame(game, true, showDialogs: false);
+                    else if (mode == AnrFgToggler.UpscalerMode) fsr412Problem = SetAnrSrForGame(game, true, showDialogs: false);
                     else if (HlxFsr4Toggler.IsMode(mode)) fsr412Problem = SetHlxFsr4ForGame(game, true, showDialogs: false, full: HlxFsr4Toggler.IsFullMode(mode));
                     else if (settings.FindCustomFsr4Dll(mode) != null) SetCustomFsr4ForGame(game, mode, true);
                 }
@@ -2354,6 +2370,7 @@ namespace OptiScalerInjector
             else if (Fsr4ShaderOverrideToggler.VariantForMode(mode) != null) ToggleFsr4ShaderOverrideForGame(game, true, showDialogs: false, variant: Fsr4ShaderOverrideToggler.VariantForMode(mode));
             else if (Fsr412Toggler.ModelForMode(mode) != null) SetFsr412ForGame(game, Fsr412Toggler.ModelForMode(mode), true, showDialogs: false);
             else if (mode == DittoSrToggler.Mode) SetDittoSrForGame(game, true, showDialogs: false);
+            else if (mode == AnrFgToggler.UpscalerMode) SetAnrSrForGame(game, true, showDialogs: false);
             else if (HlxFsr4Toggler.IsMode(mode)) SetHlxFsr4ForGame(game, true, showDialogs: false, full: HlxFsr4Toggler.IsFullMode(mode));
             else if (settings.FindCustomFsr4Dll(mode) != null) SetCustomFsr4ForGame(game, mode, true);
         }
@@ -2621,6 +2638,9 @@ namespace OptiScalerInjector
                 case DittoSrToggler.Mode:
                     SetDittoSrForGame(game, true, showDialogs: false);
                     break;
+                case AnrFgToggler.UpscalerMode:
+                    SetAnrSrForGame(game, true, showDialogs: false);
+                    break;
                 case HlxFsr4Toggler.Mode:
                     SetHlxFsr4ForGame(game, true, showDialogs: false, full: false);
                     break;
@@ -2785,6 +2805,8 @@ namespace OptiScalerInjector
                             ToggleFsr4ShaderOverrideForGame(game, true, showDialogs: false, variant: Fsr4ShaderOverrideToggler.VariantForMode(savedFsrMode));
                         else if (Fsr412Toggler.ModelForMode(savedFsrMode) != null)
                             SetFsr412ForGame(game, Fsr412Toggler.ModelForMode(savedFsrMode), true, showDialogs: false);
+                        else if (savedFsrMode == AnrFgToggler.UpscalerMode)
+                            SetAnrSrForGame(game, true, showDialogs: false);
                         else if (savedFsrMode == DittoSrToggler.Mode)
                             SetDittoSrForGame(game, true, showDialogs: false);
                         else if (HlxFsr4Toggler.IsMode(savedFsrMode))
@@ -2913,6 +2935,7 @@ namespace OptiScalerInjector
                 var fsr412Model = Fsr412Toggler.GetModel(targetFolder);
                 var hlxFsr4Active = HlxFsr4Toggler.GetState(targetFolder);
                 var dittoSrActive = DittoSrToggler.GetState(targetFolder);
+                var anrSrActive = AnrFgToggler.IsSrEnabled(targetFolder);
                 var fsr4ShaderOverrideVariant = Fsr4ShaderOverrideToggler.GetVariant(targetFolder);
 
                 try
@@ -2938,7 +2961,11 @@ namespace OptiScalerInjector
                     // payload may have overwritten. INI settings themselves are already
                     // preserved by FileInjector.Inject on existing installations.
                     var savedFsrMode = settings.GetFsr4ModeForGame(game.Id);
-                    if (fsr412Model != null)
+                    if (anrSrActive)
+                    {
+                        SetAnrSrForGame(game, true, showDialogs: false);
+                    }
+                    else if (fsr412Model != null)
                     {
                         SetFsr412ForGame(game, fsr412Model, true, showDialogs: false);
                     }

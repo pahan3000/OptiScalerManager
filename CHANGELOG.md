@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- ANR upscaling and ANR frame generation are now separate: pick "ANR" in the Upscaler addon list for upscaling only
 - Apex Neural Rendering 0.2: upscaling (DirectX 12) and frame generation from the new all-in-one add-on; press Download once to get it
 - ReShade is handled only by ReShade Manager: the ReShade switch, menu item and "ReShade by default" setting are gone
 

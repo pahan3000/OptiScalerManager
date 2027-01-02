@@ -787,7 +787,7 @@
                       <TextBlock Style="{StaticResource DownloadCardTitle}" Text="Apex Neural Rendering FG"/>
                       <Border x:Name="AnrFgInstalledBadge" Style="{StaticResource BadgeGreen}" Visibility="Collapsed"><TextBlock Style="{StaticResource BadgeTextGreen}" Text="✓ ANR INSTALLED"/></Border>
                     </WrapPanel>
-                    <TextBlock Style="{StaticResource DownloadCardDesc}" TextWrapping="Wrap" Text="Neural upscaling (DirectX 12) and frame generation (beta). Downloads the add-on once; turn it on per game from the right-click menu or the per-game window."/>
+                    <TextBlock Style="{StaticResource DownloadCardDesc}" TextWrapping="Wrap" Text="Neural upscaling (DirectX 12) and frame generation (beta). Downloads the add-on once; pick upscaling (Upscaler addon list) and frame generation separately, per game."/>
                   </StackPanel>
                   <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>

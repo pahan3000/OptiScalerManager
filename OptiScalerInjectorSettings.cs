@@ -985,7 +985,8 @@ namespace OptiScalerInjector
                     Fsr412Toggler.ModeLite,
                     HlxFsr4Toggler.Mode,
                     HlxFsr4Toggler.ModeFull,
-                    DittoSrToggler.Mode
+                    DittoSrToggler.Mode,
+                    AnrFgToggler.UpscalerMode
                 }.Where(IsFsr4ModeInstalled).ToList();
 
                 foreach (var entry in CustomFsr4Dlls ?? new List<CustomFsr4DllEntry>())
@@ -1027,6 +1028,7 @@ namespace OptiScalerInjector
                 }
 
                 if (Fsr412Toggler.ModelForMode(mode) != null) return Fsr412Toggler.HasDriverFiles(Fsr412Folder);
+                if (mode == AnrFgToggler.UpscalerMode) return IsAnrFgInstalled;
                 if (mode == DittoSrToggler.Mode) return DittoSrToggler.IsInstalled(DittoSrFolder);
                 if (HlxFsr4Toggler.IsMode(mode))
                 {
@@ -1884,7 +1886,7 @@ namespace OptiScalerInjector
 
 
             var seenCustomNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var reservedFsrNames = new HashSet<string>(new[] { "Off", Fsr4Int8Toggler.ModeNative, "FSR 4.1", "Lossy FSR 4.1", Fsr4ShaderOverrideToggler.ModeExact, Fsr4ShaderOverrideToggler.ModeLossy, Fsr4ShaderOverrideToggler.ModeLiteExact, Fsr4ShaderOverrideToggler.ModeLiteLossy, Fsr4ShaderOverrideToggler.ModeLossy2, Fsr412Toggler.ModeRdna2, Fsr412Toggler.ModeLite, HlxFsr4Toggler.Mode, HlxFsr4Toggler.ModeFull, DittoSrToggler.Mode }, StringComparer.OrdinalIgnoreCase);
+            var reservedFsrNames = new HashSet<string>(new[] { "Off", AnrFgToggler.UpscalerMode, Fsr4Int8Toggler.ModeNative, "FSR 4.1", "Lossy FSR 4.1", Fsr4ShaderOverrideToggler.ModeExact, Fsr4ShaderOverrideToggler.ModeLossy, Fsr4ShaderOverrideToggler.ModeLiteExact, Fsr4ShaderOverrideToggler.ModeLiteLossy, Fsr4ShaderOverrideToggler.ModeLossy2, Fsr412Toggler.ModeRdna2, Fsr412Toggler.ModeLite, HlxFsr4Toggler.Mode, HlxFsr4Toggler.ModeFull, DittoSrToggler.Mode }, StringComparer.OrdinalIgnoreCase);
             foreach (var entry in CustomFsr4Dlls ?? new List<CustomFsr4DllEntry>())
             {
                 var name = (entry?.Name ?? string.Empty).Trim();

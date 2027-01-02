@@ -40,6 +40,8 @@ namespace OptiScalerInjector.Services
     {
         public const string ProviderName = "Apex Neural Rendering";
         /// <summary>Name used by the FG-only packages (before ANR 0.2.0).</summary>
+        /// <summary>Entry in the "Upscaler addon" list.</summary>
+        public const string UpscalerMode = "ANR";
         public const string LegacyProviderName = "Apex Neural Rendering FG";
         public const string RepoUrl = "https://github.com/apex-compute/ANR";
         public const string ReleasesPageUrl = "https://github.com/apex-compute/ANR/releases";
@@ -224,6 +226,20 @@ namespace OptiScalerInjector.Services
                 : AnrFgState.Disabled;
         }
 
+        /// <summary>True when ANR is the game's upscaler (independent of frame generation).</summary>
+        public static bool IsSrEnabled(string targetFolder)
+        {
+            var ini = IniPath(targetFolder);
+            if (ini == null) return false;
+            var dest = DestFolder(targetFolder, ini);
+            return dest != null && File.Exists(Path.Combine(dest, "dlss", SrDll)) &&
+                   string.Equals(IniEditor.GetValue(ini, "Upscalers", "Dx12Upscaler"), ProviderName, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // Upscaling owns the Upscalers, FSR and DRS keys; frame generation owns the FrameGen keys.
+        private static IEnumerable<string[]> Keys(bool sr, bool fg) =>
+            IniSettings.Where(e => e[0] == "FrameGen" ? fg : sr);
+
         /// <summary>Folder the game's ANR files live in, or null when OptiScaler isn't injected.</summary>
         public static string GetGameProviderFolder(string targetFolder)
         {
@@ -242,7 +258,7 @@ namespace OptiScalerInjector.Services
         /// Turns ANR on for a game, or refreshes it from the managed package when it already is on (that is how an
         /// update reaches a game). Safe to call repeatedly.
         /// </summary>
-        public static AnrFgResult Enable(string managedFolder, string targetFolder)
+        public static AnrFgResult Enable(string managedFolder, string targetFolder, bool sr, bool fg)
         {
             var result = new AnrFgResult { NewState = AnrFgState.NotFound };
             try
@@ -268,21 +284,21 @@ namespace OptiScalerInjector.Services
                 var record = Path.Combine(dest, InstallRecord);
                 // A leftover folder without our record (copied by hand or by an earlier inject) is taken over below.
                 Directory.CreateDirectory(dest);
-                if (!File.Exists(record))
-                    File.WriteAllText(record, BuildInstallRecord(ini), Encoding.ASCII);
+                File.WriteAllText(record, BuildInstallRecord(ini, File.Exists(record) ? File.ReadAllText(record) : null), Encoding.ASCII);
 
                 // nr_fg.ini holds the user's own ANR settings (path, max_generated...): never overwrite it.
                 var copied = CopyDirectory(PackageProviderFolder(managedFolder), dest, keepExistingNames: new[] { UserConfig, SrConfig });
                 File.WriteAllText(Path.Combine(dest, VersionMarker), ReadInstalledVersion(managedFolder), new UTF8Encoding(false));
 
-                foreach (var e in IniSettings) IniEditor.SetValue(ini, e[0], e[1], e[2]);
+                foreach (var e in Keys(sr, fg)) IniEditor.SetValue(ini, e[0], e[1], e[2]);
 
                 RegisterInManifest(targetFolder, dest, copied);
 
                 result.Success = true;
                 result.NewState = AnrFgState.Enabled;
-                result.Message = "ANR enabled (upscaling and frame generation). Turn on DLSS (and DLSS frame generation " +
-                                 "if you want it) in the game; restart the game if it is running.";
+                result.Message = sr && fg ? "ANR upscaling and frame generation enabled."
+                    : sr ? "ANR upscaling enabled. Turn on DLSS in the game (DirectX 12)."
+                    : "ANR frame generation enabled. Turn on DLSS frame generation in the game.";
             }
             catch (Exception ex)
             {
@@ -293,7 +309,7 @@ namespace OptiScalerInjector.Services
         }
 
         /// <summary>Removes ANR from a game and puts OptiScaler.ini's three settings back as they were.</summary>
-        public static AnrFgResult Disable(string targetFolder)
+        public static AnrFgResult Disable(string targetFolder, bool sr, bool fg)
         {
             var result = new AnrFgResult { NewState = AnrFgState.NotFound };
             try
@@ -306,33 +322,25 @@ namespace OptiScalerInjector.Services
                 var dest = DestFolder(targetFolder, ini);
                 if (dest != null)
                 {
-                    RemoveLegacy(targetFolder, ini, dest);
+                    // The other half keeps the shared files and its own settings.
+                    var keepFolder = (!sr && IsSrEnabled(targetFolder)) || (!fg && GetState(targetFolder) == AnrFgState.Enabled);
+                    if (fg) RemoveLegacy(targetFolder, ini, dest);
                     var record = Path.Combine(dest, InstallRecord);
-                    if (File.Exists(record))
+                    var text = File.Exists(record) ? File.ReadAllText(record) : null;
+                    foreach (var e in Keys(sr, fg))
                     {
-                        var text = File.ReadAllText(record);
-                        foreach (var e in IniSettings)
-                        {
-                            // An upscaler picked after ANR was turned on stays.
-                            if (e[1] == "Dx12Upscaler" &&
-                                !string.Equals(IniEditor.GetValue(ini, e[0], e[1]), ProviderName, StringComparison.OrdinalIgnoreCase))
-                                continue;
-                            Restore(ini, text, e[0], e[1]);
-                        }
+                        // An upscaler or FG provider picked after ANR was turned on stays.
+                        var isOurs = string.Equals(IniEditor.GetValue(ini, e[0], e[1]), ProviderName, StringComparison.OrdinalIgnoreCase);
+                        if (e[1] == "Dx12Upscaler" && !isOurs) continue;
+                        if (text != null) Restore(ini, text, e[0], e[1]);
+                        else if (isOurs) IniEditor.SetValue(ini, e[0], e[1], "auto");
                     }
-                    else
-                    {
-                        // Set by hand without our record: fall back to the defaults.
-                        foreach (var e in IniSettings.Take(3).Where(x => x[2] == ProviderName))
-                            if (string.Equals(IniEditor.GetValue(ini, e[0], e[1]), ProviderName, StringComparison.OrdinalIgnoreCase))
-                                IniEditor.SetValue(ini, e[0], e[1], "auto");
-                    }
-                    DeleteProviderFolder(targetFolder, dest);
+                    if (!keepFolder) DeleteProviderFolder(targetFolder, dest);
                 }
 
                 result.Success = true;
                 result.NewState = AnrFgState.Disabled;
-                result.Message = "ANR removed; OptiScaler.ini's settings are as before.";
+                result.Message = "ANR turned off; its OptiScaler.ini settings are as before.";
             }
             catch (Exception ex)
             {
@@ -650,9 +658,16 @@ namespace OptiScalerInjector.Services
         }
 
         // Same shape as the package's own record, so install.cmd/uninstall.cmd interoperate.
-        private static string BuildInstallRecord(string ini)
+        private static string BuildInstallRecord(string ini, string oldRecord)
         {
-            var before = IniSettings.Select(e => JsonString(e[1]) + ":" + JsonStringOrNull(IniEditor.GetValue(ini, e[0], e[1])));
+            var before = IniSettings.Select(e =>
+            {
+                var value = IniEditor.GetValue(ini, e[0], e[1]);
+                // Still holding what we set earlier: keep the value from before that.
+                if (oldRecord != null && string.Equals(value, e[2], StringComparison.OrdinalIgnoreCase))
+                    TryReadRecordValue(oldRecord, e[1], out value);
+                return JsonString(e[1]) + ":" + JsonStringOrNull(value);
+            }).ToList();
             return "{\"optiscaler_ini\":" + JsonString(ini) + ",\"before\":{" + string.Join(",", before) + "}}";
         }
 
